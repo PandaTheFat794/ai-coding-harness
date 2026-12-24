@@ -32,13 +32,6 @@ Khi cần đẩy tiến độ bằng cách chạy song song `agy` và `codex` tr
 | `lessons/fullstack-web.md` | 432 B | 5 | File giữ chỗ để ghi lại post-mortem lỗi Full-Stack ở các dự án thật sắp tới |
 | `docs/rules-vi-summary.md` | 31,652 B | 145 | Bản tóm tắt tiếng Việt của các file rule và workflow |
 
-## Mấy điểm em chưa chắc, nhờ mọi người góp ý
-
-1. `GEMINI.md` (41 dòng) và `AGENTS.md` (24 dòng) hiện tại có chỗ nào vẫn thừa, hoặc có quy tắc nào ghi bằng chữ thì model hay bỏ qua nên chuyển thẳng sang hook, CI hay template dự án không?
-2. Cách viết rule và phân vai hai agent như vậy khi đổi sang các model khác (hoặc đổi mức reasoning effort) có dễ bị lệch thói quen không?
-3. Việc dùng chung `node_modules` và `.venv` qua NTFS Junction giữa hai worktree trên máy `16 GB RAM` có rủi ro rò rỉ state nào dễ gặp ngoài thực tế (như cache `.vite`/`.next`, bytecode, lockfile, SQLite WAL hoặc monorepo lồng sâu từ 2 cấp trở lên)?
-4. Chia `7` core + `9` router giúp giảm nhiều token index, nhưng đánh đổi bằng bước tra cứu 2 tầng. Theo kinh nghiệm thực tế thì kiểu này có ổn hơn việc chọn lọc ít skill hơn rồi nạp thẳng không?
-5. Với hướng làm Full-Stack kết hợp IoT và Edge AI, các pha kiểm tra hiện tại còn thiếu guardrail quan trọng nào cho môi trường production (ví dụ structured logging/OpenTelemetry, backpressure MQTT/WebSocket, retention cho time-series DB, GitHub Actions CI hay mặc định AuthN/AuthZ/RBAC)?
 
 ---
 
