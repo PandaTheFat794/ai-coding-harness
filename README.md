@@ -4,6 +4,32 @@ Repo này gom lại bộ rule, workflow và mấy script nhỏ em đang dùng h�
 
 Nếu muốn đọc nhanh phần tóm tắt toàn bộ rule bằng tiếng Việt trước khi mở từng file gốc, có thể xem tại [docs/rules-vi-summary.md](docs/rules-vi-summary.md).
 
+## Cài đặt nhanh bằng Python
+
+Repo đã đóng gói sẵn `pyproject.toml` (Python 3.10+, không cần thư viện ngoài) để kéo về dùng thử ngay hai lệnh `ai-harness` và `peer-worktree`:
+
+```bash
+pip install git+https://github.com/PandaTheFat794/ai-coding-harness.git
+# hoặc clone về rồi cài chế độ editable:
+# pip install -e .
+
+ai-harness doctor
+ai-harness init --target ./my-agent-rules --agent both --dry-run
+peer-worktree --help
+```
+
+## Đo kiểm hiện có (Base vs Harness)
+
+Để không chỉ nói suông về quy tắc, em có viết sẵn [evals/run_eval.py](evals/run_eval.py) để tự chạy đo lại trên máy (kết quả mới nhất lưu ở [evals/results.json](evals/results.json), đo trên Windows 11, Python 3.12.10):
+
+| Bài đo | Base (không dùng harness) | Với Harness (`measured`) |
+|---|---|---|
+| Index kho skill (`127` skill) | `39,295 B` (~`11,557 tok/request`) | `3,495 B` (~`1,028 tok/request`, giảm `91.1%`) |
+| Tách worktree & chặn sửa ngoài `Touch:` | Không tách tree, không chặn sửa lấn (`0/1`) | Tách worktree, chặn `api/schema.py` ngoài `Touch:` (`1/1`), `0.77s` |
+| Dung lượng copy `node_modules`/`.venv` | Copy nhân đôi (`1.0 MB` trên fixture 1 MB) | `0.0 MB` (NTFS Junction), repo chính nguyên vẹn sau `clean` |
+
+*Giới hạn đo hiện tại:* Các chỉ số trên là phép đo deterministic cho phần index và guardrail (`python evals/run_eval.py`). Script cũng có sẵn 2 task A/B chạy trực tiếp trên `codex exec` (cờ `--live`) để so sánh pass rate test và độ gọn diff giữa Base và Harness, nhưng em chưa chạy đủ số mẫu lớn để kết luận thống kê trên LLM — anh chị có thể tự chạy `python evals/run_eval.py --live` trên model đang dùng để đối chiếu.
+
 ## Cách tổ chức hiện tại
 
 Em tách riêng rule luôn nạp ở mỗi lượt với hướng dẫn cho các dự án nhiều pha. Khi nhồi quá nhiều quy trình vào file gốc, prompt vừa tốn token vừa dễ loãng các nguyên tắc quan trọng. Vì vậy `GEMINI.md` (`7,062 B`, 41 dòng) và `AGENTS.md` (`5,089 B`, 24 dòng) chỉ giữ những ràng buộc cố định như cách giao tiếp, giới hạn máy Win11, an toàn Git và định tuyến cơ bản. Các bước chạy dự án từ Tier 2–3 được đẩy sang `FULLSTACK-AI-WORKFLOW.md` để agent chỉ đọc khi thực sự cần, còn những kiểm tra kỹ thuật lặp lại thì giao cho linter, typecheck, test và CI.
@@ -31,6 +57,8 @@ Khi cần đẩy tiến độ bằng cách chạy song song `agy` và `codex` tr
 | `lessons/iot-edge.md` | 766 B | 8 | Ghi chú riêng cho môi trường Embedded/IoT và Edge AI |
 | `lessons/fullstack-web.md` | 432 B | 5 | File giữ chỗ để ghi lại post-mortem lỗi Full-Stack ở các dự án thật sắp tới |
 | `docs/rules-vi-summary.md` | 31,652 B | 145 | Bản tóm tắt tiếng Việt của các file rule và workflow |
+| `pyproject.toml` & `ai_harness/cli.py` | — | — | Đóng gói cài qua `pip` và CLI `ai-harness` (`doctor`, `init`, `worktree`) |
+| `evals/run_eval.py` & `evals/results.json` | — | — | Script đo deterministic Base vs Harness và tùy chọn A/B `--live` trên Codex |
 
 
 ---

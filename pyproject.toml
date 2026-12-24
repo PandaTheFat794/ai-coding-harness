@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-coding-harness"
+version = "0.1.0"
+description = "Personal AI coding harness: rules, Tier 2-3 workflows, and dual-agent git worktree tooling"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+ai-harness = "ai_harness.cli:main"
+peer-worktree = "ai_harness.cli:worktree_main"
+
+[tool.setuptools]
+packages = ["ai_harness", "tooling"]
+
+[tool.setuptools.data-files]
+"share/ai-coding-harness/antigravity" = [
+    "antigravity/GEMINI.md",
+    "antigravity/FULLSTACK-AI-WORKFLOW.md",
+]
+"share/ai-coding-harness/codex" = [
+    "codex/AGENTS.md",
+    "codex/FULLSTACK-AI-WORKFLOW.md",
+]
+"share/ai-coding-harness/docs" = [
+    "docs/rules-vi-summary.md",
+]

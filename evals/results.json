@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "deterministic": {
+    "task": "dual_agent_worktree_guardrail",
+    "base": {
+      "isolated_worktree": false,
+      "out_of_scope_blocked": false,
+      "main_tree_protected": false,
+      "duplicated_deps_mb": 1.0
+    },
+    "harness": {
+      "create_ok": true,
+      "isolated_worktree": true,
+      "out_of_scope_blocked": true,
+      "clean_ok": true,
+      "main_tree_protected": true,
+      "duplicated_deps_mb": 0.0,
+      "wall_time_s": 0.93
+    }
+  },
+  "live_codex": {}
+}
