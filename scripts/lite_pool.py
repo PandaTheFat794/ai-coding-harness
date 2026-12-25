@@ -8,6 +8,7 @@ Progressive disclosure:
 Links + generated router files are created; nothing is deleted from the full pool.
 Exception: COPY_INSTEAD_OF_JUNCTION entries are copied (agy's scanner skips fresh junctions).
 """
+import argparse
 import json
 import os
 import re
@@ -17,14 +18,14 @@ import sys
 try:
     import _winapi
 except ImportError:
-    sys.exit("needs Windows _winapi")
+    _winapi = None  # POSIX uses os.symlink
 
 HOME = os.path.expanduser("~")
 # When the lite pool is live, ~/.agents/skills is a junction to skills-lite and the
 # real full pool lives in skills-full. Always build from the full pool, never the link.
 FULL = os.path.join(HOME, ".agents", "skills-full")
-POOL = FULL if os.path.isdir(FULL) else os.path.join(HOME, ".agents", "skills")
-LITE = os.path.join(HOME, ".agents", "skills-lite")
+DEFAULT_POOL = FULL if os.path.isdir(FULL) else os.path.join(HOME, ".agents", "skills")
+DEFAULT_LITE = os.path.join(HOME, ".agents", "skills-lite")
 
 # Curated: top daily cross-cutting workflow & primary app UI skills kept directly indexed.
 KEEP = [
@@ -154,12 +155,33 @@ def frontmatter(path_md):
     return name, desc
 
 
+def _is_link_dir(p):
+    if os.path.islink(p):
+        return True
+    if os.name == "nt" and os.path.isdir(p):
+        attr = __import__("ctypes").windll.kernel32.GetFileAttributesW(p)
+        return attr != -1 and bool(attr & 0x400)
+    return False
+
+
+def _link_dir(src, dst):
+    if _winapi is not None:
+        _winapi.CreateJunction(src, dst)
+    else:
+        os.symlink(src, dst, target_is_directory=True)
+
+
 def clean(p):
-    if not os.path.exists(p):
+    if not os.path.lexists(p):
         return
-    if os.path.isdir(p):
+    if _is_link_dir(p):
+        if os.path.islink(p) and os.name != "nt":
+            os.unlink(p)
+        else:
+            os.rmdir(p)          # junction / symlink: link only, never target contents
+    elif os.path.isdir(p):
         try:
-            os.rmdir(p)          # junction / empty dir: link only, never target contents
+            os.rmdir(p)
         except OSError:
             shutil.rmtree(p)     # only our own generated router dirs
     else:
@@ -171,32 +193,69 @@ def remove_junctions_first(root):
     if not os.path.isdir(root):
         return
     for d in os.listdir(root):
-        p = os.path.join(root, d)
-        if os.path.isdir(p):
-            attr = getattr(__import__("ctypes").windll.kernel32, "GetFileAttributesW")(p)
-            if attr != -1 and (attr & 0x400):
-                os.rmdir(p)           # reparse point: removes the link, target untouched
-            else:
-                shutil.rmtree(p)
-        else:
-            os.remove(p)
+        clean(os.path.join(root, d))
 
 
-def main():
-    if os.environ.get("LITE_RESET") == "1":
-        remove_junctions_first(LITE)
-    entries = sorted(d for d in os.listdir(POOL) if os.path.isdir(os.path.join(POOL, d)))
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Build a progressive-disclosure router skill pool from a full skills directory."
+    )
+    parser.add_argument(
+        "--source",
+        default=DEFAULT_POOL,
+        help="Path to the full skills directory (default: ~/.agents/skills-full or ~/.agents/skills).",
+    )
+    parser.add_argument(
+        "--out",
+        default=DEFAULT_LITE,
+        help="Output directory for the lite router pool (default: ~/.agents/skills-lite).",
+    )
+    parser.add_argument(
+        "--manifest",
+        default=None,
+        help="Path to write manifest JSON (default: <out_parent>/skills-lite-manifest.json).",
+    )
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Clear existing entries inside --out before rebuilding (same as LITE_RESET=1).",
+    )
+    parser.add_argument(
+        "--no-sync-agy",
+        action="store_true",
+        help="Do not update ~/.gemini/config/skills.json.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    pool = os.path.abspath(os.path.expanduser(args.source))
+    lite = os.path.abspath(os.path.expanduser(args.out))
+    manifest_path = (
+        os.path.abspath(os.path.expanduser(args.manifest))
+        if args.manifest
+        else os.path.join(os.path.dirname(lite), "skills-lite-manifest.json")
+    )
+    if not os.path.isdir(pool):
+        sys.exit(f"Source skills directory not found: {pool}")
+
+    if args.reset or os.environ.get("LITE_RESET") == "1":
+        remove_junctions_first(lite)
+    entries = sorted(d for d in os.listdir(pool) if os.path.isdir(os.path.join(pool, d)))
 
     meta, idx_cost = {}, {}
     for d in entries:
-        p = os.path.join(POOL, d, "SKILL.md")
+        p = os.path.join(pool, d, "SKILL.md")
         nm, desc = frontmatter(p)
         nm = nm or d
         meta[d] = {"name": nm, "desc": re.sub(r"\s+", " ", desc).strip(),
-                   "path": p.replace("\\", "/"), "src": os.path.join(POOL, d)}
+                   "path": p.replace("\\", "/"), "src": os.path.join(pool, d)}
         idx_cost[d] = len(nm.encode("utf-8")) + len(desc.encode("utf-8"))
 
     for d, src in EXTRA_SRC.items():
+        if not os.path.isdir(src):
+            continue
         p = os.path.join(src, "SKILL.md")
         nm, desc = frontmatter(p)
         meta[d] = {"name": nm or d, "desc": re.sub(r"\s+", " ", desc or "").strip(),
@@ -238,16 +297,16 @@ def main():
             continue
         groups.setdefault(r, []).append(d)
 
-    os.makedirs(LITE, exist_ok=True)
+    os.makedirs(lite, exist_ok=True)
     for rname, rdesc, _rx in ROUTERS + [CATCH_ALL + (None,)]:
         members = groups.get(rname, [])
-        dstdir = os.path.join(LITE, rname)
+        dstdir = os.path.join(lite, rname)
         clean(dstdir)
         if not members:
             continue
         os.makedirs(dstdir, exist_ok=True)
         head = "Router — " + (rdesc if len(rdesc) <= 260 else rdesc[:257].rsplit(" ", 1)[0])
-        pool_posix = POOL.replace("\\", "/")
+        pool_posix = pool.replace("\\", "/")
         lines = ["---", "name: " + rname, "description: " + json.dumps(head, ensure_ascii=False), "---", "",
                  "# " + rname + " (%d members)" % len(members), "",
                  "Base: `" + pool_posix + "/<name>/SKILL.md`",
@@ -259,34 +318,26 @@ def main():
             fh.write("\n".join(lines) + "\n")
 
     for d in keep_present:
-        dstdir = os.path.join(LITE, d)
+        dstdir = os.path.join(lite, d)
         clean(dstdir)
         if d in COPY_INSTEAD_OF_JUNCTION:
             shutil.copytree(meta[d]["src"], dstdir)   # agy scanner cannot see new junctions
         else:
-            _winapi.CreateJunction(meta[d]["src"], dstdir)
+            _link_dir(meta[d]["src"], dstdir)
 
     expected_lite = set(keep_present) | {r for r, ms in groups.items() if ms}
     pruned_orphans = 0
-    for name in os.listdir(LITE):
+    for name in os.listdir(lite):
         if name in expected_lite:
             continue
-        p = os.path.join(LITE, name)
-        if os.path.isdir(p):
-            attr = __import__("ctypes").windll.kernel32.GetFileAttributesW(p)
-            if attr != -1 and (attr & 0x400):
-                os.rmdir(p)
-            else:
-                shutil.rmtree(p)
-        else:
-            os.remove(p)
+        clean(os.path.join(lite, name))
         pruned_orphans += 1
     if pruned_orphans:
         print("PRUNED orphans: %d" % pruned_orphans)
 
     lite_total, lite_rows, lite_body = 0, [], 0
-    for d in sorted(os.listdir(LITE)):
-        p = os.path.join(LITE, d, "SKILL.md")
+    for d in sorted(os.listdir(lite)):
+        p = os.path.join(lite, d, "SKILL.md")
         if not os.path.isfile(p):
             continue
         nm, desc = frontmatter(p)
@@ -295,30 +346,33 @@ def main():
         lite_rows.append((d, len((nm or d).encode("utf-8")) + len(desc.encode("utf-8"))))
 
     # manifest lives OUTSIDE the loader dir: stray files inside a skill pool confuse loaders
-    with open(os.path.join(HOME, ".agents", "skills-lite-manifest.json"), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump({"pool_canonical": POOL.replace("\\", "/"), "pool_lite": LITE.replace("\\", "/"),
+    os.makedirs(os.path.dirname(manifest_path), exist_ok=True)
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump({"pool_canonical": pool.replace("\\", "/"), "pool_lite": lite.replace("\\", "/"),
                    "keep": keep_present, "missing_keep": missing_keep,
                    "muted": sorted(muted_present),
                    "routers": {k: sorted(v) for k, v in groups.items()},
                    "skill_to_router": assigned}, fh, indent=1, ensure_ascii=False)
         fh.write("\n")
 
-    # Keep ~/.gemini/config/skills.json in sync with KEEP so agy core index never drifts.
+    # Keep ~/.gemini/config/skills.json in sync with KEEP when building the default local pool.
+    is_default_out = os.path.normcase(lite) == os.path.normcase(os.path.abspath(DEFAULT_LITE))
     skills_json_path = os.path.join(HOME, ".gemini", "config", "skills.json")
-    if os.path.isdir(os.path.dirname(skills_json_path)):
+    if is_default_out and not args.no_sync_agy and os.path.isdir(os.path.dirname(skills_json_path)):
         entries_json = [{"path": meta[d]["src"].replace("\\", "/")} for d in sorted(keep_present)]
         with open(skills_json_path, "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"entries": entries_json}, fh, indent=2)
             fh.write("\n")
 
     tok = lambda b: round(b / 3.4)
+    pct_saved = 100.0 * (1 - lite_total / float(before)) if before else 0.0
 
     # Codex is isolated in ~/.codex/skills + ~/.codex/skills-pool (rebuilt via ~/.codex/rebuild_skills.py).
     # Do not sync or create junctions inside ~/.codex from here.
     print("FULL : %3d skills | index %6d B | ~%5d tok/request" % (len(entries), before, tok(before)))
     print("LITE : %3d entries | index %6d B | ~%5d tok/request" % (len(lite_rows), lite_total, tok(lite_total)))
     print("SAVED: ~%d tok/request (%.1f%%) | router bodies on disk %d B (read only on demand)"
-          % (tok(before) - tok(lite_total), 100.0 * (1 - lite_total / float(before)), lite_body))
+          % (tok(before) - tok(lite_total), pct_saved, lite_body))
     print("keep=%d routers=%d missing_keep=%s" % (len(keep_present), len(lite_rows) - len(keep_present), missing_keep))
     print("--- members per router ---")
     for k in sorted(groups, key=lambda x: -len(groups[x])):

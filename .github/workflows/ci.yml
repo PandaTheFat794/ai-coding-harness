@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install --no-build-isolation -e .
+      - name: Compile check
+        run: python -m py_compile src/ai_harness/cli.py src/ai_harness/peer_worktree.py scripts/lite_pool.py scripts/rebuild_skills.py evals/run_eval.py
+      - name: CLI smoke check
+        run: |
+          ai-harness doctor
+          ai-harness init --target ./tmp-init-check --agent both --with-skills --dry-run
+          peer-worktree --help
+      - name: Deterministic eval
+        run: python evals/run_eval.py --out ./tmp-eval-results.json

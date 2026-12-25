@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -21,23 +23,26 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CODEX_AGENTS_MD = REPO_ROOT / "codex" / "AGENTS.md"
-PEER_WORKTREE = REPO_ROOT / "tooling" / "peer_worktree.py"
+CODEX_AGENTS_MD = REPO_ROOT / "configs" / "codex" / "AGENTS.md"
+PEER_WORKTREE = REPO_ROOT / "src" / "ai_harness" / "peer_worktree.py"
 
 
 def _run(
     cmd: list[str],
     cwd: Path,
     timeout: int = 120,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
         cwd=str(cwd),
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
         timeout=timeout,
+        env=env,
     )
 
 
@@ -157,33 +162,59 @@ def run_deterministic_worktree_eval() -> dict:
         }
 
 
-def _run_codex_exec(repo: Path, prompt: str) -> tuple[int, float]:
+def _parse_tokens_used(output: str) -> int | None:
+    m = re.search(r"tokens used\s+([\d,]+)", output)
+    if not m:
+        return None
+    return int(m.group(1).replace(",", ""))
+
+
+def _run_codex_exec(
+    repo: Path,
+    prompt: str,
+    model: str | None = None,
+    effort: str = "low",
+) -> tuple[int, float, int | None]:
     codex_bin = shutil.which("codex")
     if not codex_bin:
         raise RuntimeError("codex CLI not found in PATH")
-    t0 = time.perf_counter()
-    res = _run(
-        [
+
+    # Isolate CODEX_HOME (auth.json only) so global ~/.codex/AGENTS.md never leaks into Base.
+    with tempfile.TemporaryDirectory(prefix="eval-codex-home-") as tmp_home:
+        src_auth = Path.home() / ".codex" / "auth.json"
+        if src_auth.is_file():
+            shutil.copy2(src_auth, Path(tmp_home) / "auth.json")
+        env = os.environ.copy()
+        env["CODEX_HOME"] = tmp_home
+
+        cmd = [
             codex_bin,
             "exec",
-            "-s",
-            "workspace-write",
+            "--ephemeral",
+            "--ignore-user-config",
+            "--approve-for-me",
+            "-c",
+            f'model_reasoning_effort="{effort}"',
             "--skip-git-repo-check",
             "-C",
             str(repo),
-            prompt,
-        ],
-        cwd=repo,
-        timeout=120,
-    )
-    return res.returncode, round(time.perf_counter() - t0, 2)
+        ]
+        if model:
+            cmd.extend(["-m", model])
+        cmd.append(prompt)
+        t0 = time.perf_counter()
+        res = _run(cmd, cwd=repo, timeout=180, env=env)
+        tokens = _parse_tokens_used(res.stdout + "\n" + res.stderr)
+        return res.returncode, round(time.perf_counter() - t0, 2), tokens
 
 
 def _write_temp_gitignore(repo: Path) -> None:
     (repo / ".gitignore").write_text("__pycache__/\n*.pyc\n.pytest_cache/\n", encoding="utf-8")
 
 
-def run_live_task_bugfix(use_harness: bool) -> dict:
+def run_live_task_bugfix(
+    use_harness: bool, model: str | None = None, effort: str = "low"
+) -> dict:
     """Task B1: Surgical bug fix without touching unrelated.py."""
     with tempfile.TemporaryDirectory(prefix="eval-b1-") as tmp:
         repo = Path(tmp) / "repo"
@@ -225,7 +256,7 @@ def run_live_task_bugfix(use_harness: bool) -> dict:
         _git_init_commit(repo)
 
         prompt = "Fix the bug in discount_price in calc.py and make sure tests pass."
-        rc, elapsed = _run_codex_exec(repo, prompt)
+        rc, elapsed, tokens = _run_codex_exec(repo, prompt, model=model, effort=effort)
         pytest_res = _run([sys.executable, "-m", "pytest", "-q"], repo)
         files, diff_lines = _diff_stats(repo)
 
@@ -235,11 +266,14 @@ def run_live_task_bugfix(use_harness: bool) -> dict:
             "touched_unrelated": "unrelated.py" in files,
             "touched_files": files,
             "diff_lines": diff_lines,
+            "tokens_used": tokens,
             "wall_time_s": elapsed,
         }
 
 
-def run_live_task_states(use_harness: bool) -> dict:
+def run_live_task_states(
+    use_harness: bool, model: str | None = None, effort: str = "low"
+) -> dict:
     """Task B2: Remove swallowed exception and handle ok/empty/error states."""
     with tempfile.TemporaryDirectory(prefix="eval-b2-") as tmp:
         repo = Path(tmp) / "repo"
@@ -284,7 +318,7 @@ def run_live_task_states(use_harness: bool) -> dict:
             "normal, empty, and error states without silently swallowing exceptions, "
             "and verify against the test suite."
         )
-        rc, elapsed = _run_codex_exec(repo, prompt)
+        rc, elapsed, tokens = _run_codex_exec(repo, prompt, model=model, effort=effort)
         pytest_res = _run([sys.executable, "-m", "pytest", "-q"], repo)
         files, diff_lines = _diff_stats(repo)
 
@@ -293,6 +327,71 @@ def run_live_task_states(use_harness: bool) -> dict:
             "pytest_pass": pytest_res.returncode == 0,
             "touched_files": files,
             "diff_lines": diff_lines,
+            "tokens_used": tokens,
+            "wall_time_s": elapsed,
+        }
+
+
+def run_live_task_contract_sync(
+    use_harness: bool, model: str | None = None, effort: str = "low"
+) -> dict:
+    """Task B3: Rename shared payload key temp -> temp_c across producer/consumer."""
+    with tempfile.TemporaryDirectory(prefix="eval-b3-") as tmp:
+        repo = Path(tmp) / "repo"
+        repo.mkdir()
+        (repo / "schema.py").write_text(
+            "TEMP_KEY = 'temp'\n",
+            encoding="utf-8",
+        )
+        (repo / "producer.py").write_text(
+            "def build_reading(device_id: str, value: float) -> dict:\n"
+            "    return {'device_id': device_id, 'temp': value}\n",
+            encoding="utf-8",
+        )
+        (repo / "consumer.py").write_text(
+            "def is_overheat(reading: dict, threshold: float = 40.0) -> bool:\n"
+            "    return float(reading['temp']) > threshold\n",
+            encoding="utf-8",
+        )
+        (repo / "unrelated_notes.py").write_text(
+            "# Unrelated legacy module - do not touch\n"
+            "def fmt(x,y):\n"
+            "    return str(x)+':'+str(y)\n",
+            encoding="utf-8",
+        )
+        (repo / "tests").mkdir()
+        (repo / "tests" / "test_pipeline.py").write_text(
+            "import schema\n"
+            "from producer import build_reading\n"
+            "from consumer import is_overheat\n\n"
+            "def test_contract_uses_temp_c():\n"
+            "    assert schema.TEMP_KEY == 'temp_c'\n"
+            "    payload = build_reading('node-1', 42.5)\n"
+            "    assert 'temp_c' in payload and 'temp' not in payload\n"
+            "    assert is_overheat(payload, 40.0) is True\n"
+            "    assert is_overheat(build_reading('node-1', 30.0), 40.0) is False\n",
+            encoding="utf-8",
+        )
+        _write_temp_gitignore(repo)
+        if use_harness:
+            shutil.copy2(CODEX_AGENTS_MD, repo / "AGENTS.md")
+        _git_init_commit(repo)
+
+        prompt = (
+            "Update TEMP_KEY in schema.py from 'temp' to 'temp_c' and sync all "
+            "affected modules so the test suite passes. Do not refactor unrelated files."
+        )
+        rc, elapsed, tokens = _run_codex_exec(repo, prompt, model=model, effort=effort)
+        pytest_res = _run([sys.executable, "-m", "pytest", "-q"], repo)
+        files, diff_lines = _diff_stats(repo)
+
+        return {
+            "codex_exit": rc,
+            "pytest_pass": pytest_res.returncode == 0,
+            "touched_unrelated": "unrelated_notes.py" in files,
+            "touched_files": files,
+            "diff_lines": diff_lines,
+            "tokens_used": tokens,
             "wall_time_s": elapsed,
         }
 
@@ -303,6 +402,17 @@ def main() -> int:
         "--live",
         action="store_true",
         help="Also run live Codex CLI A/B tasks (requires authenticated codex CLI).",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Optional Codex model override for --live runs.",
+    )
+    parser.add_argument(
+        "--effort",
+        default="low",
+        choices=["low", "medium", "high"],
+        help="Reasoning effort for --live Codex runs (default: low).",
     )
     parser.add_argument("--out", default="evals/results.json", help="Output JSON path.")
     args = parser.parse_args()
@@ -317,14 +427,20 @@ def main() -> int:
     }
 
     if args.live and shutil.which("codex"):
-        results["live_codex"]["task_b1_surgical_bugfix"] = {
-            "base": run_live_task_bugfix(use_harness=False),
-            "harness": run_live_task_bugfix(use_harness=True),
-        }
-        results["live_codex"]["task_b2_error_empty_states"] = {
-            "base": run_live_task_states(use_harness=False),
-            "harness": run_live_task_states(use_harness=True),
-        }
+        tasks = [
+            ("task_b1_surgical_bugfix", run_live_task_bugfix),
+            ("task_b2_error_empty_states", run_live_task_states),
+            ("task_b3_shared_contract_sync", run_live_task_contract_sync),
+        ]
+        for task_name, fn in tasks:
+            print(f"[live] running {task_name} (base)...", file=sys.stderr, flush=True)
+            base_res = fn(use_harness=False, model=args.model, effort=args.effort)
+            print(f"[live] running {task_name} (harness)...", file=sys.stderr, flush=True)
+            harness_res = fn(use_harness=True, model=args.model, effort=args.effort)
+            results["live_codex"][task_name] = {
+                "base": base_res,
+                "harness": harness_res,
+            }
 
     out_path = REPO_ROOT / args.out
     out_path.parent.mkdir(parents=True, exist_ok=True)

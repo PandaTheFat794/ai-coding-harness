@@ -4,9 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-coding-harness"
-version = "0.1.0"
-description = "Personal AI coding harness: rules, Tier 2-3 workflows, and dual-agent git worktree tooling"
+version = "0.2.0"
+description = "Personal coding agent rules, skill-router builder, and dual-agent git worktree helper (Antigravity + Codex)"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []
 
@@ -15,17 +16,31 @@ ai-harness = "ai_harness.cli:main"
 peer-worktree = "ai_harness.cli:worktree_main"
 
 [tool.setuptools]
-packages = ["ai_harness", "tooling"]
+package-dir = { "" = "src" }
+packages = ["ai_harness"]
 
 [tool.setuptools.data-files]
-"share/ai-coding-harness/antigravity" = [
-    "antigravity/GEMINI.md",
-    "antigravity/FULLSTACK-AI-WORKFLOW.md",
+"share/ai-coding-harness/configs/antigravity" = [
+    "configs/antigravity/GEMINI.md",
+    "configs/antigravity/FULLSTACK-AI-WORKFLOW.md",
 ]
-"share/ai-coding-harness/codex" = [
-    "codex/AGENTS.md",
-    "codex/FULLSTACK-AI-WORKFLOW.md",
+"share/ai-coding-harness/configs/codex" = [
+    "configs/codex/AGENTS.md",
+    "configs/codex/FULLSTACK-AI-WORKFLOW.md",
 ]
+"share/ai-coding-harness/skills" = [
+    "skills/README.md",
+    "skills/manifest.json",
+]
+"share/ai-coding-harness/skills/agents-meta" = ["skills/agents-meta/SKILL.md"]
+"share/ai-coding-harness/skills/arch-devops" = ["skills/arch-devops/SKILL.md"]
+"share/ai-coding-harness/skills/docs-data" = ["skills/docs-data/SKILL.md"]
+"share/ai-coding-harness/skills/ecc-workflow" = ["skills/ecc-workflow/SKILL.md"]
+"share/ai-coding-harness/skills/embedded-iot" = ["skills/embedded-iot/SKILL.md"]
+"share/ai-coding-harness/skills/ml-ai" = ["skills/ml-ai/SKILL.md"]
+"share/ai-coding-harness/skills/pool-misc" = ["skills/pool-misc/SKILL.md"]
+"share/ai-coding-harness/skills/stack-web-js" = ["skills/stack-web-js/SKILL.md"]
+"share/ai-coding-harness/skills/testing-qa" = ["skills/testing-qa/SKILL.md"]
 "share/ai-coding-harness/docs" = [
     "docs/rules-vi-summary.md",
 ]

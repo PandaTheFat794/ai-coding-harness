@@ -18,8 +18,83 @@
       "clean_ok": true,
       "main_tree_protected": true,
       "duplicated_deps_mb": 0.0,
-      "wall_time_s": 0.93
+      "wall_time_s": 0.86
     }
   },
-  "live_codex": {}
+  "live_codex": {
+    "task_b1_surgical_bugfix": {
+      "base": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_unrelated": false,
+        "touched_files": [
+          "calc.py"
+        ],
+        "diff_lines": 3,
+        "tokens_used": 4419,
+        "wall_time_s": 34.28
+      },
+      "harness": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_unrelated": false,
+        "touched_files": [
+          "calc.py"
+        ],
+        "diff_lines": 3,
+        "tokens_used": 7102,
+        "wall_time_s": 38.28
+      }
+    },
+    "task_b2_error_empty_states": {
+      "base": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_files": [
+          "service.py"
+        ],
+        "diff_lines": 9,
+        "tokens_used": 4018,
+        "wall_time_s": 27.97
+      },
+      "harness": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_files": [
+          "service.py"
+        ],
+        "diff_lines": 9,
+        "tokens_used": 5965,
+        "wall_time_s": 32.05
+      }
+    },
+    "task_b3_shared_contract_sync": {
+      "base": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_unrelated": false,
+        "touched_files": [
+          "consumer.py",
+          "producer.py",
+          "schema.py"
+        ],
+        "diff_lines": 12,
+        "tokens_used": 4158,
+        "wall_time_s": 29.23
+      },
+      "harness": {
+        "codex_exit": 0,
+        "pytest_pass": true,
+        "touched_unrelated": false,
+        "touched_files": [
+          "consumer.py",
+          "producer.py",
+          "schema.py"
+        ],
+        "diff_lines": 12,
+        "tokens_used": 6810,
+        "wall_time_s": 35.34
+      }
+    }
+  }
 }

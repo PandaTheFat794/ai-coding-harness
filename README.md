@@ -1,66 +1,86 @@
-# AI Coding Harness
+# AI Coding Rules & Worktree Helper
 
-Repo này gom lại bộ rule, workflow và mấy script nhỏ em đang dùng hàng ngày với Google Antigravity (`agy`) và OpenAI Codex (`codex`) để gửi các anh chị có kinh nghiệm xem và nhận xét giúp. Em làm chủ yếu quanh ba mảng là Full-Stack Web, Embedded/IoT và Edge AI, trên một máy Windows 11 có `16 GB RAM` và 1 ổ NVMe. Do máy không dư tài nguyên nên nhiều quy tắc trong này đi theo hướng chạy tuần tự, giữ prompt gọn và tránh mở nhiều tác vụ nặng cùng lúc.
+Repo này không phải agent framework hay runtime cạnh tranh với OpenCode hay Hermes. Đây chỉ là bộ config cá nhân, 9 domain router skill theo chuẩn `SKILL.md`, và mấy script Python nhỏ em dùng hàng ngày với Google Antigravity (`agy`) và OpenAI Codex (`codex`) trên máy Windows 11 (`16 GB RAM`, 1 ổ NVMe):
 
-Nếu muốn đọc nhanh phần tóm tắt toàn bộ rule bằng tiếng Việt trước khi mở từng file gốc, có thể xem tại [docs/rules-vi-summary.md](docs/rules-vi-summary.md).
+1. **Rule và workflow gọn (`configs/`)**: giữ file luôn nạp thật ngắn theo ngữ cảnh máy cá nhân, ưu tiên lệnh có sẵn của Antigravity (`/plan`, `/grill-me`, `/goal`, `/swarm`), chỉ mở workflow nhiều pha cho dự án Tier 2–3.
+2. **Router skill giảm tải context (`skills/` + `scripts/lite_pool.py`)**: gom `127` skill lẻ thành `9` router theo miền theo cơ chế progressive disclosure (giảm `91.1%` dung lượng index nạp mỗi lượt).
+3. **Script tách `git worktree` (`src/ai_harness/peer_worktree.py`)**: hỗ trợ chạy song song Antigravity và Codex trên cùng repo, nối `node_modules`/`.venv` bằng Windows NTFS Junction để không nhân đôi ổ cứng và chặn sửa file ngoài phạm vi `Touch:`.
+
+Bản tóm tắt toàn bộ rule bằng tiếng Việt nằm tại [docs/rules-vi-summary.md](docs/rules-vi-summary.md).
+
+## Cấu trúc thư mục
+
+```text
+ai-coding-harness/
+├── .github/workflows/ci.yml        # CI tự động trên Ubuntu + Windows (compile, CLI, eval)
+├── configs/
+│   ├── antigravity/                # GEMINI.md + FULLSTACK-AI-WORKFLOW.md (agy)
+│   └── codex/                      # AGENTS.md + FULLSTACK-AI-WORKFLOW.md (codex)
+├── skills/
+│   ├── README.md                   # Giải thích cơ chế router + dẫn nguồn các core skill gốc
+│   ├── manifest.json               # Danh sách core skill, nhóm router và skill đã mute
+│   └── <domain>/SKILL.md           # 9 domain router skill (agents-meta, arch-devops, embedded-iot, ...)
+├── src/ai_harness/
+│   ├── cli.py                      # CLI `ai-harness` (doctor, init, worktree)
+│   └── peer_worktree.py            # CLI `peer-worktree` (create, check, clean + Junction)
+├── scripts/
+│   ├── lite_pool.py                # Script gom kho skill Antigravity thành router
+│   └── rebuild_skills.py           # Script dựng và kiểm tra kho skill độc lập cho Codex
+├── evals/
+│   ├── run_eval.py                 # Benchmark Base vs Rules/Tooling (deterministic + --live)
+│   └── results.json                # Kết quả đo mới nhất
+├── docs/
+│   ├── rules-vi-summary.md         # Tóm tắt tiếng Việt toàn bộ rule/workflow
+│   └── lessons/                    # Ghi chép lỗi thực tế (Win11, eval, IoT/Edge, Web)
+├── pyproject.toml
+└── LICENSE                         # MIT
+```
 
 ## Cài đặt nhanh bằng Python
 
-Repo đã đóng gói sẵn `pyproject.toml` (Python 3.10+, không cần thư viện ngoài) để kéo về dùng thử ngay hai lệnh `ai-harness` và `peer-worktree`:
+Repo đóng gói theo chuẩn `src/` layout (`pyproject.toml`, Python 3.10+, không phụ thuộc thư viện ngoài):
 
 ```bash
 pip install git+https://github.com/PandaTheFat794/ai-coding-harness.git
-# hoặc clone về rồi cài chế độ editable:
-# pip install -e .
+# hoặc clone về rồi cài editable:
+# pip install --no-build-isolation -e .
 
 ai-harness doctor
-ai-harness init --target ./my-agent-rules --agent both --dry-run
+ai-harness init --target ./my-agent-setup --agent both --with-skills --dry-run
 peer-worktree --help
 ```
 
-## Đo kiểm hiện có (Base vs Harness)
+## Đo kiểm thực tế (Base vs Rules/Tooling)
 
-Để không chỉ nói suông về quy tắc, em có viết sẵn [evals/run_eval.py](evals/run_eval.py) để tự chạy đo lại trên máy (kết quả mới nhất lưu ở [evals/results.json](evals/results.json), đo trên Windows 11, Python 3.12.10):
+Toàn bộ phép đo chạy lại được bằng [evals/run_eval.py](evals/run_eval.py) (kết quả mới nhất lưu ở [evals/results.json](evals/results.json), đo trên Windows 11, Python 3.12.10).
 
-| Bài đo | Base (không dùng harness) | Với Harness (`measured`) |
+**1. Phần tooling deterministic** (`python evals/run_eval.py`):
+
+| Bài đo | Base (không dùng script) | Với script trong repo (`measured`) |
 |---|---|---|
 | Index kho skill (`127` skill) | `39,295 B` (~`11,557 tok/request`) | `3,495 B` (~`1,028 tok/request`, giảm `91.1%`) |
-| Tách worktree & chặn sửa ngoài `Touch:` | Không tách tree, không chặn sửa lấn (`0/1`) | Tách worktree, chặn `api/schema.py` ngoài `Touch:` (`1/1`), `0.77s` |
+| Tách worktree & chặn sửa ngoài `Touch:` | Không tách tree, không chặn sửa lấn (`0/1`) | Tách worktree, chặn `api/schema.py` ngoài `Touch:` (`1/1`), `0.86s` |
 | Dung lượng copy `node_modules`/`.venv` | Copy nhân đôi (`1.0 MB` trên fixture 1 MB) | `0.0 MB` (NTFS Junction), repo chính nguyên vẹn sau `clean` |
 
-*Giới hạn đo hiện tại:* Các chỉ số trên là phép đo deterministic cho phần index và guardrail (`python evals/run_eval.py`). Script cũng có sẵn 2 task A/B chạy trực tiếp trên `codex exec` (cờ `--live`) để so sánh pass rate test và độ gọn diff giữa Base và Harness, nhưng em chưa chạy đủ số mẫu lớn để kết luận thống kê trên LLM — anh chị có thể tự chạy `python evals/run_eval.py --live` trên model đang dùng để đối chiếu.
+**2. Phần đo A/B trực tiếp trên Codex CLI** (`python evals/run_eval.py --live --effort low`, cách ly `CODEX_HOME` tạm chỉ giữ `auth.json` để bản Base không dính `~/.codex/AGENTS.md`):
 
-## Cách tổ chức hiện tại
+| Task (Tier 1) | Base (`pytest` / diff / token / thời gian) | Có `AGENTS.md` (`pytest` / diff / token / thời gian) |
+|---|---|---|
+| `task_b1_surgical_bugfix` | Pass · `3` dòng (`0` file ngoài) · `4,419 tok` · `34.28s` | Pass · `3` dòng (`0` file ngoài) · `7,102 tok` · `38.28s` |
+| `task_b2_error_empty_states` | Pass · `9` dòng · `4,018 tok` · `27.97s` | Pass · `9` dòng · `5,965 tok` · `32.05s` |
+| `task_b3_shared_contract_sync` | Pass · `12` dòng (`0` file ngoài) · `4,158 tok` · `29.23s` | Pass · `12` dòng (`0` file ngoài) · `6,810 tok` · `35.34s` |
+| **Tổng 3 task** | **3/3 pass · 12,595 tok · 91.48s** | **3/3 pass · 19,877 tok (+57.8%) · 105.67s (+15.5%)** |
 
-Em tách riêng rule luôn nạp ở mỗi lượt với hướng dẫn cho các dự án nhiều pha. Khi nhồi quá nhiều quy trình vào file gốc, prompt vừa tốn token vừa dễ loãng các nguyên tắc quan trọng. Vì vậy `GEMINI.md` (`7,062 B`, 41 dòng) và `AGENTS.md` (`5,089 B`, 24 dòng) chỉ giữ những ràng buộc cố định như cách giao tiếp, giới hạn máy Win11, an toàn Git và định tuyến cơ bản. Các bước chạy dự án từ Tier 2–3 được đẩy sang `FULLSTACK-AI-WORKFLOW.md` để agent chỉ đọc khi thực sự cần, còn những kiểm tra kỹ thuật lặp lại thì giao cho linter, typecheck, test và CI.
+*Rút ra từ số đo thật:* Với các task code nhỏ (Tier 1), model mạnh tự làm đã đạt `3/3` và giữ diff gọn y hệt nhau; nạp thêm file rule chỉ làm tốn thêm `57.8%` token và chậm hơn `15.5%`. Giá trị đo được rõ ràng nhất của repo nằm ở phần **tooling deterministic** (nén index skill giảm `91.1%` và tách worktree chặn sửa lấn khi chạy 2 agent), còn file rule chỉ nên giữ thật ngắn cho sở thích cá nhân, an toàn Git/Windows và quy trình dự án nhiều pha. Anh chị có thể tự chạy lại `python evals/run_eval.py --live` trên model đang dùng để đối chiếu.
 
-Với kho skill, trước đây nạp thẳng `127` skill làm phần index tốn khoảng `39,295 B` (~`11,557 tok/request`). Em viết [tooling/lite_pool.py](tooling/lite_pool.py) để gom lại thành `16` mục hoạt động gồm `7` core skill và `9` router theo từng miền, kéo phần index xuống còn `3,495 B` (~`1,028 tok/request`, giảm `91.1%` đo từ script). Bên Codex cũng giữ cấu trúc tương đương nhưng dùng kho độc lập không junction (`7` core + `9` router, `103` routed + `8` muted), kiểm toàn vẹn bằng [tooling/rebuild_skills.py](tooling/rebuild_skills.py).
+## Cách tổ chức rule, skill và worktree
 
-Khi làm dự án lớn (Tier 2–3), quy trình đi theo 6 pha `Define → Design (BE/Contract · UI) → Plan & Bootstrap → Build → Verify (4 lớp) → Review & Ship`. Trước em từng để nhiều file theo dõi tiến độ nhưng khá rối khi chuyển phiên, nên hiện tại gom toàn bộ trạng thái dự án về hai file là `SPEC.md` và `TODO.md` (giữ mục `## Status` tối đa 15 dòng cho Tier 3, còn lịch sử thì xem qua `git log`).
+Em tách riêng rule luôn nạp ở mỗi lượt với hướng dẫn cho dự án nhiều pha. `configs/antigravity/GEMINI.md` (`7,027 B`, 40 dòng) và `configs/codex/AGENTS.md` (`5,089 B`, 24 dòng) chỉ giữ các ràng buộc cố định như cách giao tiếp, giới hạn máy Win11, an toàn Git và định tuyến cơ bản. Các bước chạy dự án Tier 2–3 được đẩy sang `FULLSTACK-AI-WORKFLOW.md` (6 pha `Define → Design → Plan & Bootstrap → Build → Verify → Review & Ship`, gom trạng thái vào `SPEC.md` và `TODO.md`), còn kiểm tra kỹ thuật lặp lại thì giao cho linter, typecheck, test và CI.
 
-Khi cần đẩy tiến độ bằng cách chạy song song `agy` và `codex` trên cùng một repo, agent đang mở sẽ làm Lead, chốt trước `SPEC.md`, contract chạy được và cài xong dependencies rồi mới chia task không trùng file (`Touch:`). Để hai agent không ghi đè lẫn nhau mà vẫn không nhân đôi `node_modules` hay `.venv`, em viết [tooling/peer_worktree.py](tooling/peer_worktree.py) để tự tạo `git worktree` riêng (`<repo>-peer-<wave>`, nhánh `feat/peer-<wave>`), nối thư mục dependency qua Windows NTFS Junction (ở root và sâu 1 cấp con) và copy `.env.peer` sang `.env` để tách port với DB test. Khi Worker làm xong, Lead chạy `peer_worktree.py check` để chắc chắn không sửa lấn file ngoài `Touch:`, tự diff rồi merge tuần tự, sau đó dọn bằng `peer_worktree.py clean --delete-branch` (gỡ junction bằng `os.rmdir` trước khi xóa worktree để không ảnh hưởng repo chính). Các bước nặng như build toàn bộ hay chạy Playwright chỉ chạy tuần tự ở phía Lead cho an toàn với `16 GB RAM`.
+Với kho skill, thay vì nhét toàn bộ 127 skill bên thứ 3 vào repo, thư mục [skills/](skills/README.md) chỉ chứa `9` domain router skill nhẹ cùng `skills/manifest.json` và ghi rõ nguồn gốc của 7 core skill bên thứ 3 (`superpowers`, `everything-claude-code`, `karpathy-guidelines`, `impeccable`).
 
-## Các file trong repo
-
-| Đường dẫn | Dung lượng (measured) | Số dòng | Nội dung chính |
-|---|---|---|---|
-| `antigravity/GEMINI.md` | 7,062 B | 41 | Rule gốc luôn nạp của Antigravity (`agy`) |
-| `antigravity/FULLSTACK-AI-WORKFLOW.md` | 12,976 B | 91 | Workflow 6 pha Tier 2–3 và Dual-Agent Protocol (`agy` làm Lead) |
-| `codex/AGENTS.md` | 5,089 B | 24 | Rule gốc luôn nạp của Codex (`codex`) |
-| `codex/FULLSTACK-AI-WORKFLOW.md` | 12,551 B | 92 | Workflow 6 pha Tier 2–3 và Dual-Agent Protocol (`codex` làm Lead, gọi `agy -p`) |
-| `tooling/peer_worktree.py` | 18,660 B | 555 | Script Python 3.12 stdlib tạo, kiểm tra `Touch:` và dọn `git worktree` + Junction |
-| `tooling/lite_pool.py` | 16,956 B | 329 | Script gom kho skill Antigravity từ `skills-full` sang `skills-lite` dạng router |
-| `tooling/rebuild_skills.py` | 10,837 B | 264 | Script dựng và kiểm tra (`--check`) kho skill độc lập của Codex |
-| `tooling/skills-lite-manifest.json` | 7,759 B | 287 | Manifest liệt kê core skill, nhóm router và các skill đã mute |
-| `lessons/eval-mini.md` | 1,555 B | 19 | Bộ 3 bài test nhỏ và 5 tiêu chí đối chiếu trước khi giữ lại thay đổi rule/skill |
-| `lessons/harness.md` | 3,142 B | 28 | Ghi chép lỗi thực tế trên Win11 và Antigravity (quote PowerShell, junction, cắt gọn rule) |
-| `lessons/iot-edge.md` | 766 B | 8 | Ghi chú riêng cho môi trường Embedded/IoT và Edge AI |
-| `lessons/fullstack-web.md` | 432 B | 5 | File giữ chỗ để ghi lại post-mortem lỗi Full-Stack ở các dự án thật sắp tới |
-| `docs/rules-vi-summary.md` | 31,652 B | 145 | Bản tóm tắt tiếng Việt của các file rule và workflow |
-| `pyproject.toml` & `ai_harness/cli.py` | — | — | Đóng gói cài qua `pip` và CLI `ai-harness` (`doctor`, `init`, `worktree`) |
-| `evals/run_eval.py` & `evals/results.json` | — | — | Script đo deterministic Base vs Harness và tùy chọn A/B `--live` trên Codex |
-
+Khi chạy song song `agy` và `codex` trên cùng một repo, agent đang mở làm Lead, chốt trước `SPEC.md` và chia task không trùng file (`Touch:`). `peer-worktree create` tạo nhánh và worktree riêng (`<repo>-peer-<wave>`), nối thư mục dependency bằng Windows NTFS Junction và copy `.env.peer` sang `.env`. Khi Worker xong, Lead chạy `peer-worktree check` để kiểm tra ranh giới `Touch:`, diff rồi merge tuần tự, sau đó dọn bằng `peer-worktree clean --delete-branch`.
 
 ---
 
-*Ghi chú: Trước khi đẩy lên đây, các đường dẫn thư mục cá nhân (`C:\Users\<user>`) đã được thay bằng `~` và repo không chứa API key, token hay email cá nhân. Ba script trong `tooling/` là bản chụp để đọc và góp ý nên nếu chạy trực tiếp cần đổi lại đường dẫn gốc theo `Path.home()`.*
+*Ghi chú: Đường dẫn cá nhân (`C:\Users\<user>`) đã được thay bằng `~`; repo không chứa API key, token hay email cá nhân. Phát hành theo giấy phép MIT ([LICENSE](LICENSE)).*
