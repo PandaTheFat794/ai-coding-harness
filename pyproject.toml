@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ai-coding-harness"
 version = "0.2.0"
-description = "Personal coding agent rules, skill-router builder, and dual-agent git worktree helper (Antigravity + Codex)"
+description = "Reusable coding agent rules, progressive-disclosure skill routers, and dual-agent git worktree helper (Antigravity + Codex)"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

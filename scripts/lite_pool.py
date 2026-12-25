@@ -41,16 +41,14 @@ KEEP = [
 # so junctions in skills-lite work cleanly across tools with zero 35MB duplicate copies or drift.
 COPY_INSTEAD_OF_JUNCTION = set()
 
-# Skills that live outside the canonical pool but must stay directly indexed.
-EXTRA_SRC = {
-    "karpathy-guidelines": "D:/Code/andrej-karpathy-skills/skills/karpathy-guidelines",
-}
+# Optional: external skills outside the canonical pool (name -> local directory path).
+EXTRA_SRC = {}
 
 # First matching router wins. Descriptions must match actual members (no stale claims).
 ROUTERS = [
     ("docs-data",
-     "Docs/research: PDF/PPTX/XLSX, frontend-slides (16:9 HTML/4K PPTX), pptx-*, docx-vn/format-vn, academic-writing, cvsteps-*, humanizer-vi, agent-reach, deep-research, search-first, i18n-sync.",
-     r"^(docx$|docx-vn$|docx-format-vn$|academic-writing-skills$|cvsteps-|humanizer$|humanizer-vi$|ppt-visual$|pptx-deck-context$|pptx-quality-gates$|pptx-reference-deck-analysis$|presentation-design$|elite-powerpoint-designer$|pdf$|pptx$|xlsx$|dashi-ppt|agent-reach|deep-research|worklog-md|nutrient|documentation|search|i18n|regex|codehealth|research-ops|exa-search|plankton|master-agreement)"),
+     "Docs/research: PDF/PPTX/XLSX, frontend-slides (16:9 HTML/4K PPTX), pptx-*, humanizer, agent-reach, deep-research, search-first, i18n-sync.",
+     r"^(docx$|humanizer$|ppt-visual$|pptx-deck-context$|pptx-quality-gates$|pptx-reference-deck-analysis$|presentation-design$|elite-powerpoint-designer$|pdf$|pptx$|xlsx$|agent-reach|deep-research|worklog-md|nutrient|documentation|search|i18n|regex|codehealth|research-ops|exa-search|plankton|master-agreement)"),
     ("stack-web-js",
      "Web/JS-TS, DB/Cache & UI: design-taste-frontend (new landing/app/dashboard), web-design-guidelines (audit), React/Next/Vite/Nest/Bun/TS, react-testing, backend, Postgres/Prisma/MySQL/Redis, a11y, motion/gsap, CLS, SiwG.",
      r"^(impeccable|react|next|nuxt|vite|vue|angular|nestjs|bun|typescript|backend-patterns|database-migrations|postgres|prisma|mysql|redis|motion|frontend|web-design|ui-|accessibility|dashboard|make-interfaces|design-system|design-taste|banner|icon|design$|fix-layout-shift|animation-performance|choreograph)"),

@@ -24,8 +24,8 @@ KEEP = [
 
 ROUTERS = [
     ("docs-data",
-     "Docs, office & research: PDF/PPTX/XLSX, frontend-slides (16:9 HTML/4K PPTX), docx-vn/docx-format-vn (Word), academic-writing-skills, cvsteps-*, humanizer/humanizer-vi, agent-reach, deep-research, search-first, i18n-sync, regex-vs-llm.",
-     r"^(docx$|docx-vn$|docx-format-vn$|academic-writing-skills$|cvsteps-|humanizer$|humanizer-vi$|elite-powerpoint-designer$|ppt-visual$|pdf$|pptx$|xlsx$|agent-reach|deep-research|worklog-md|search|i18n|regex)"),
+     "Docs, office & research: PDF/PPTX/XLSX, frontend-slides (16:9 HTML/4K PPTX), humanizer, agent-reach, deep-research, search-first, i18n-sync, regex-vs-llm.",
+     r"^(docx$|humanizer$|elite-powerpoint-designer$|ppt-visual$|pdf$|pptx$|xlsx$|agent-reach|deep-research|worklog-md|search|i18n|regex)"),
     ("stack-web-js",
      "Web/JS-TS, DB/Cache & UI: design-taste-frontend (new landing/app/dashboard), web-design-guidelines (audit), React/Next/Vite/Nest/Bun/TS, react-testing, backend, Postgres/Prisma/MySQL/Redis, a11y, motion/gsap, CLS, SiwG.",
      r"^(impeccable|react|next|vite|nestjs|bun|typescript|backend-patterns|database-migrations|postgres|prisma|mysql|redis|motion|frontend|web-design|ui-|accessibility|design-system|design-taste|fix-layout-shift|animation-performance|choreograph)"),

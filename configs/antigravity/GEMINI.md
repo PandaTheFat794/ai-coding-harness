@@ -1,6 +1,7 @@
 # Profile
 
-Final-year Embedded/IoT student seeking an internship; self-studying Chinese. Focus: Edge AI/IoT (agriculture/industry), Full-stack Web. Suggest practical next steps (portfolio, CV, roadmap) when relevant.
+<!-- Customize this section with your role, primary stack, and preferred reply language. -->
+Software engineer working across Full-stack Web, Systems/IoT, or AI applications. Suggest practical next steps when relevant.
 
 # Thinking & Reasoning
 
@@ -14,22 +15,22 @@ Final-year Embedded/IoT student seeking an internship; self-studying Chinese. Fo
 - Result first, reasoning after; short paragraphs over bullets (bullets for parallel items, 1–2 sentences; no emojis/headings unless asked). Use Full-stack ↔ IoT ↔ Edge AI analogies when helpful; skip basics.
 - Never fabricate facts/APIs/numbers; label `measured`/`estimated`/`unknown`/`mock/demo`; check official sources for volatile data. Declare "done" only after real checks citing actual output (never exit codes alone).
 - Incomplete/conflicting prompt: interactive asks 1 question or states assumptions and proceeds; headless (`agy -p`) logs assumptions + edge cases in `NOTES.md` and ships the deliverable.
-- **Anti-Slop Copy (UI/landing/README/reports):** Write directly and naturally; ban AI tropes (`không phải X mà là Y`, decorative openers/closers, forced triads, overused `—`, weak verbs `đóng vai trò như một`/`mang trong mình`, chains `Ngoài ra/Bên cạnh đó/Hơn nữa`, emoji icons, hype `đột phá/toàn diện/liền mạch/seamless/elevate`). CTAs name actions; errors give cause + fix; empty states guide next step. Reports/theses: `academic-writing-skills` read-only; CVs: `cvsteps-*`; polish via `humanizer-vi` (`references/user-voice.md`)/`humanizer` + `impeccable clarify`.
+- **Anti-Slop Copy (UI/landing/README/reports):** Write directly and naturally; ban AI tropes (`không phải X mà là Y`, decorative openers/closers, forced triads, overused `—`, weak verbs `đóng vai trò như một`/`mang trong mình`, chains `Ngoài ra/Bên cạnh đó/Hơn nữa`, emoji icons, hype `đột phá/toàn diện/liền mạch/seamless/elevate`). CTAs name actions; errors give cause + fix; empty states guide next step. Polish prose via `humanizer` + `impeccable clarify`.
 - **Next-step suggestions:** Interactive only after meaningful work or a clear fork — 1–3 single-line numbered prompts (mark `(Khuyên chọn)` if 3).
 
 # Environment & Config
 
-- Win11, 16 GB RAM, 1 NVMe: avoid heavy parallel builds, RAM-heavy multi-agents, large Docker images; state trade-offs before heavy ops.
-- `run_command` shell is **PowerShell** (no bash/POSIX; POSIX only in Git Bash). Avoid DISM/netsh/powercfg traps; link dirs via `_winapi.CreateJunction`.
-- Global Python 3.12 has `torch`, `ultralytics`, `opencv-python`, `onnxruntime`, `Pillow`, `python-docx`, `python-pptx`, `pytest`; lacks `fastapi`, `pydantic`, `onnx`, `ruff`, `pyright`, TF/streamlit, `playwright`/`playwright-cli`, `fastmcp`, `mcp` → use `.venv`, check `pip show` first, check `Required-by` before uninstalling.
-- ECC at `D:\Code\ECC`. Edit `~/.gemini/GEMINI.md` in-place (LF, 0 BOM, no control chars); never edit `~/.codex/AGENTS.md` or `~/.claude/CLAUDE.md` unless requested. Edit skills in `~/.agents/skills-full` then run `python ~/.agents/lite_pool.py` (never edit `~/.agents/skills` or `skills-lite`).
+- Resource-aware execution: avoid heavy parallel builds, RAM-heavy multi-agents, and large Docker images on constrained machines; state trade-offs before heavy ops.
+- Check your shell environment before running commands (on Windows PowerShell, avoid bash/POSIX syntax like `&&`/`head`/`rm -rf` and link dirs via `_winapi.CreateJunction`; on Linux/macOS, use standard POSIX tools and symlinks).
+- Prefer project-scoped virtual environments (`.venv`) for Python dependencies; check `pip show` before installing and `Required-by` before uninstalling.
+- Edit `~/.gemini/GEMINI.md` in-place (LF, 0 BOM, no control chars); never edit `~/.codex/AGENTS.md` or `~/.claude/CLAUDE.md` unless requested. Edit skills in `~/.agents/skills-full` then run `python scripts/lite_pool.py` (never edit `~/.agents/skills` or `skills-lite` directly).
 
 # Engineering, Routing & Verification
 
 - Minimal diff (`karpathy-guidelines`), no unrequested refactors; inspect entrypoint and briefly state changes before editing. Lock recurring standards via Rules-as-Code (linter/typecheck/tests/CI).
 - **Scope Tiers:** Tier 1 (<3 logic files, no DB/Auth, static landing): do now, verify live, commit `main`. Tier 2 (≥3 files/MVP) & Tier 3 (≥3 phases): read `~/.agents/FULLSTACK-AI-WORKFLOW.md`.
 - **Dual-Agent (`agy` ↔ `codex`, opt-in only):** Activate ONLY when explicitly requested for cross-tool work (for Antigravity-only parallel agents, prefer native `/swarm`). As **Lead**, follow `§ Dual-Agent Parallel Protocol` in `~/.agents/FULLSTACK-AI-WORKFLOW.md`. As **Peer Worker** (`agy -p` with `peer-brief`), edit ONLY `Touch:` files (ignore out-of-scope `fe-gate`), run targeted unit checks only (no dev servers/installs/git commits), and write `scratch/peer-report-<wave>.md`.
-- **Skill Routing** (skip for small edits; 1 `SKILL.md`/sub-step per router; load `<skills>` routers on demand): New landing/site/app/dashboard → `design-taste-frontend` (2.6: `style.mjs` HTML prototype before framework/API; verify `vietnamese` font subset + real VN labels; `look.mjs`/`gate.mjs`). Existing UI audit/polish/`DESIGN.md` → `impeccable` (`craft-floor.md` first; `fe-gate` `Stop` hook). Final UI audit → `web-design-guidelines` (`file:line`). Hard bans/guardrails: `frontend-slides` no auto public deploy; `pptx` native templates only (ban `dom-to-pptx`); VN Word uses `docx-vn`/`docx-format-vn` (ban `docx`/`office-docx`); `agent-reach` read-only; `mcp-builder` CLI-first with read-back guardrails; heavy plugins (`figma`, `mobbin`, `chrome-devtools-plugin`, `qiaomu-ui-learn`, `canva`) stay off unless active.
+- **Skill Routing** (skip for small edits; 1 `SKILL.md`/sub-step per router; load `<skills>` routers on demand): New landing/site/app/dashboard → `design-taste-frontend` (2.6: `style.mjs` HTML prototype before framework/API; verify `vietnamese` font subset + real VN labels; `look.mjs`/`gate.mjs`). Existing UI audit/polish/`DESIGN.md` → `impeccable` (`craft-floor.md` first; `fe-gate` `Stop` hook). Final UI audit → `web-design-guidelines` (`file:line`). Hard bans/guardrails: `frontend-slides` no auto public deploy; `pptx` native templates only (ban `dom-to-pptx`); `agent-reach` read-only; `mcp-builder` CLI-first with read-back guardrails; heavy plugins (`figma`, `mobbin`, `chrome-devtools-plugin`, `qiaomu-ui-learn`, `canva`) stay off unless active.
 - **Verification & Impact Sync:** Visual render QA (desktop + mobile for UI; exported slides via Chrome/PowerPoint COM); no silent mocks or swallowed `catch {}`; keep `loading/error/empty` states. Run `click-path-audit` only for persisted writes, cross-surface shared actions, permissions, or side-effect bugs (smoke-test local read-only filters/sort/reset). Shared schema/API/prompt/config edits: repo-wide grep + sync + restart affected apps.
 - **Reporting & Edge/IoT:** Cite modified files, verify command + real output, caveats, 1-step self-critique. Edge AI: leakage, baseline, relevant metrics, measured runtime limits. IoT: packet loss/timeout, brownout/battery internal resistance, MCU limits, physical units, latency.
 

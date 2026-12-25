@@ -1,8 +1,8 @@
-# Domain Lessons — Embedded / IoT / Edge AI
+# Ghi chép thực tế — Embedded / IoT / Edge AI
 
-> Read only for Embedded, IoT, or Edge AI work. Log only concrete tooling/hardware gotchas not already covered by `GEMINI.md` or CI (max 3 lines: `Symptom` → `Fix` → `Measured Proof`; mark `[LOCKED-BY-TOOL]` or prune once enforced by repo tests/CI).
+> Chỉ đọc khi làm việc với Embedded, IoT hoặc Edge AI. Chỉ ghi các bẫy phần cứng/tooling thực tế chưa có trong `GEMINI.md` hoặc CI (tối đa 3 dòng mỗi mục: `Hiện tượng` → `Cách xử lý` → `Kiểm chứng`; đánh dấu `[LOCKED-BY-TOOL]` hoặc xóa khi đã khóa bằng test/CI).
 
-## 1. Win11 16 GB RAM Environment & C/C++ AST Parsing
-- **Symptom:** Parallel Docker/Playwright/builds exhaust 16 GB RAM; Graphify or AST parsers misclassify C/C++ `.h` headers.
-- **Fix:** Install `fastapi`/`pydantic`/`onnx`/`ruff`/`pyright` inside project `.venv`, run heavy jobs sequentially, and configure `.graphifyrc` grammars when parsing C/C++ repos.
-- **Measured Proof:** `pip show` confirms isolated `.venv`; sequential builds/tests finish with zero OOM.
+## 1. Giới hạn tài nguyên máy & phân tích AST C/C++
+- **Hiện tượng:** Chạy song song Docker, Playwright và build nặng dễ làm cạn RAM trên máy có cấu hình hạn chế; công cụ phân tích AST/Graphify dễ nhận nhầm file header `.h` của C/C++.
+- **Cách xử lý:** Cài `fastapi`/`pydantic`/`onnx`/`ruff`/`pyright` trong `.venv` riêng của dự án, chạy tuần tự các tác vụ nặng và cấu hình grammar `.graphifyrc` khi quét repo C/C++.
+- **Kiểm chứng:** `pip show` xác nhận `.venv` tách biệt; các lượt build/test tuần tự hoàn tất không gặp lỗi tràn RAM (OOM).
