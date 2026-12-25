@@ -3,46 +3,23 @@
 ---
 
 ## Phần 1: `GEMINI.md` (`~/.gemini/GEMINI.md`)
-*Rule gốc luôn nạp ở mọi lượt của Antigravity.*
+*Rule gốc luôn nạp ở mọi lượt của Antigravity (nén gọn còn `18` dòng để giảm token nền).*
 
-### Hồ sơ (tùy chỉnh theo người dùng)
-Mục `# Profile` là phần mẫu chung cho kỹ sư phần mềm (Full-stack Web, Systems/IoT, AI). Bạn tự thay lại vai trò, ngôn ngữ trả lời và stack chính của mình khi áp dụng.
+### Hồ sơ và giao tiếp (tùy chỉnh theo người dùng)
+- Mục `# Profile & Communication` là phần mẫu chung cho kỹ sư phần mềm (Full-stack Web, Systems/IoT, AI). Bạn tự thay lại vai trò, ngôn ngữ trả lời và stack chính của mình khi áp dụng.
+- Trả lời ngắn gọn bằng tiếng Việt (giữ thuật ngữ kỹ thuật tiếng Anh); các file `.md` nội bộ (spec, plan, rule, state) viết bằng tiếng Anh trừ khi được yêu cầu. Nêu kết quả trước, lý do sau; phản biện thẳng khi tiền đề sai, không tâng bốc, không emoji/tiêu đề trong chat khi không được hỏi. Gợi ý 1–3 bước tiếp theo trên một dòng đơn (đánh dấu `(Khuyên chọn)` nếu có 3) chỉ sau khi xong việc có ý nghĩa hoặc có ngã rẽ rõ.
+- Không bịa sự kiện, API hay con số; gắn đúng nhãn `measured`/`estimated`/`unknown`/`mock/demo`. Chỉ báo xong sau khi trích dẫn output kiểm tra thật. Khi yêu cầu mơ hồ: tương tác thì hỏi `1` câu; headless (`agy -p`) ghi giả định vào `NOTES.md` rồi giao kết quả.
+- **Chống văn mẫu (UI/docs/báo cáo):** Viết trực tiếp, tự nhiên; cấm các mẫu câu AI (`không phải X mà là Y`, `Ngoài ra/Bên cạnh đó/Hơn nữa`, `đóng vai trò như một/mang trong mình`, `toàn diện/đột phá/liền mạch/seamless/elevate`, icon emoji). CTA nêu rõ hành động; lỗi nêu nguyên nhân + cách sửa; empty state chỉ bước tiếp theo.
 
-### Tư duy và xử lý vấn đề
-Khi bắt tay vào việc, agent cần nắm mục tiêu thật, nguyên nhân gốc, ràng buộc và đánh đổi trước khi mở checklist hay gọi công cụ. Với bài toán mở, thiết kế kiến trúc hoặc debug khó, nêu `1` giả thuyết chính kèm `1` phản biện hoặc điểm mù rồi chọn hướng gọn nhất.
+### Môi trường
+- Tránh build/chạy trình duyệt song song nặng trên máy cấu hình hạn chế; dùng đúng cú pháp shell (Windows PowerShell nối thư mục bằng `_winapi.CreateJunction`; POSIX dùng symlink). Ưu tiên `.venv` theo dự án cho Python và kiểm `pip show` trước khi cài.
+- Sửa trực tiếp `~/.gemini/GEMINI.md` (LF, 0 BOM, 0 ký tự điều khiển lạ); không sửa `~/.codex/AGENTS.md` hay `~/.claude/CLAUDE.md` nếu chưa được yêu cầu. Sửa skill trong `~/.agents/skills-full` rồi chạy `python scripts/lite_pool.py`.
 
-Độ nặng của quy trình đi theo độ phức tạp của việc. Việc nhỏ thì bỏ qua thủ tục rườm rà; nếu tiền đề có lỗi thì phản biện thẳng. Các tác vụ cần suy luận sâu giao cho subagent (`Model: "pro"`).
-
-### Giao tiếp và câu chữ
-- Trả lời bằng tiếng Việt và giữ nguyên thuật ngữ kỹ thuật tiếng Anh quen dùng. Các file `.md` nội bộ cho agent (rule, spec, plan, lessons, state) viết bằng tiếng Anh trừ khi được yêu cầu tiếng Việt. Giọng thân thiện khi trò chuyện thường, nghiêm túc khi phân tích; phản biện thẳng, nhận lỗi gọn, không tâng bốc.
-- Nêu kết quả trước rồi mới giải thích lý do. Ưu tiên đoạn ngắn thay vì gạch đầu dòng; chỉ dùng gạch đầu dòng cho ý song song (1–2 câu mỗi ý), không chèn emoji hay tiêu đề khi không được hỏi. Có thể ví von giữa Full-stack, IoT và Edge AI khi giúp dễ hiểu hơn và bỏ qua phần kiến thức cơ bản.
-- Không bịa sự kiện, API hay con số. Mọi số liệu cần gắn đúng nhãn `measured`, `estimated`, `unknown` hoặc `mock/demo`; dữ liệu dễ đổi thì kiểm tra từ nguồn chính thức. Chỉ báo xong sau khi đã chạy kiểm tra thật và trích dẫn kết quả, không dựa riêng vào exit code.
-- Khi yêu cầu thiếu hoặc mâu thuẫn: ở chế độ tương tác thì hỏi `1` câu hoặc nêu giả định rồi làm tiếp. Ở chế độ headless (`agy -p`), ghi giả định cùng edge case vào `NOTES.md` rồi giao kết quả.
-- **Quy tắc chống văn mẫu (UI, landing, README, báo cáo):** Viết trực tiếp và tự nhiên. Cấm các kiểu câu rập khuôn (`không phải X mà là Y`, mở kết trang trí, bộ ba gượng ép, lạm dụng `—`, động từ yếu `đóng vai trò như một`/`mang trong mình`, chuỗi `Ngoài ra/Bên cạnh đó/Hơn nữa`, icon emoji, từ thổi phồng `đột phá/toàn diện/liền mạch/seamless/elevate`). Nút bấm (CTA) ghi rõ hành động; thông báo lỗi nêu nguyên nhân kèm cách sửa; empty state chỉ bước tiếp theo. Chỉnh văn phong qua `humanizer` kèm `impeccable clarify`.
-- **Gợi ý bước tiếp theo:** Chỉ hiện ở chế độ tương tác sau khi xong việc có ý nghĩa hoặc có ngã rẽ rõ ràng. Viết 1–3 gợi ý đánh số trên một dòng đơn và đánh dấu `(Khuyên chọn)` nếu có 3 lựa chọn.
-
-### Môi trường và cấu hình
-- Chạy phù hợp với tài nguyên máy: trên máy cấu hình hạn chế, tránh build song song nặng, nhiều agent ngốn RAM và Docker image lớn. Nếu buộc phải chạy tác vụ nặng, nêu đánh đổi trước.
-- Kiểm tra đúng loại shell trước khi chạy lệnh (trên Windows PowerShell tránh cú pháp bash/POSIX và nối thư mục bằng `_winapi.CreateJunction`; trên Linux/macOS dùng POSIX chuẩn và symlink).
-- Ưu tiên dùng môi trường ảo `.venv` theo từng dự án cho Python; kiểm `pip show` trước khi cài và kiểm `Required-by` trước khi gỡ gói.
-- Sửa trực tiếp `~/.gemini/GEMINI.md` theo chuẩn LF, 0 BOM, không ký tự điều khiển lạ. Không sửa `~/.codex/AGENTS.md` hay `~/.claude/CLAUDE.md` nếu chưa được yêu cầu. Khi sửa skill thì chỉnh trong `~/.agents/skills-full` rồi chạy `python scripts/lite_pool.py`, không sửa thẳng `~/.agents/skills` hay `skills-lite`.
-
-### Kỹ thuật, định tuyến skill và kiểm tra
-- Giữ diff tối thiểu (`karpathy-guidelines`) và không refactor ngoài phạm vi yêu cầu. Đọc entrypoint rồi nêu ngắn gọn phần định sửa trước khi chỉnh. Các chuẩn lặp lại nên khóa bằng linter, typecheck, test hoặc CI (Rules-as-Code).
-- **Phân tầng phạm vi:** Tier 1 (`<3` file logic, không DB/Auth, landing tĩnh) làm ngay, kiểm tra trực tiếp và commit lên `main`. Tier 2 (`>=3` file hoặc MVP) và Tier 3 (`>=3` pha) đọc `~/.agents/FULLSTACK-AI-WORKFLOW.md`.
-- **Chạy chung hai agent (`agy` ↔ `codex`):** Chỉ bật khi người dùng yêu cầu rõ. Khi làm **Lead**, theo mục `§ Dual-Agent Parallel Protocol` trong `~/.agents/FULLSTACK-AI-WORKFLOW.md`. Khi làm **Peer Worker** (`agy -p` kèm `peer-brief`), chỉ sửa file trong `Touch:` (bỏ qua cảnh báo `fe-gate` ngoài `Touch:`), chỉ chạy unit check nhắm đích (không mở dev server, không cài gói, không commit Git) rồi ghi báo cáo vào `scratch/peer-report-<wave>.md`.
-- **Định tuyến skill** (bỏ qua với sửa nhỏ; mỗi bước con chỉ đọc `1` `SKILL.md` trong router):
-  - Landing/site/app/dashboard mới đi qua `design-taste-frontend` 2.6 (`stack-web-js`): dựng prototype HTML bằng `style.mjs` trước framework/API, kiểm font subset `vietnamese` cùng nhãn tiếng Việt thật, sau đó kiểm bằng `look.mjs --kind <kind>` hoặc `gate.mjs`.
-  - UI có sẵn, audit, polish, redesign hoặc `DESIGN.md` dùng `impeccable` (đọc `craft-floor.md` trước; Stop hook `fe-gate` tự kiểm UI chưa commit). Audit UI cuối dùng `web-design-guidelines` (`stack-web-js`, chỉ ra `file:line`).
-  - Các plugin nặng (`figma`, `mobbin`, `chrome-devtools-plugin`, `qiaomu-ui-learn`, `canva`) tắt sẵn trừ khi đang làm đúng pha đó.
-  - Các miền còn lại: `testing-qa`, `stack-web-js`, `docs-data` (`frontend-slides` 16:9 HTML và `.pptx` 4K, không tự deploy công khai; `pptx` chỉ sửa template gốc, cấm `dom-to-pptx`; `agent-reach` chỉ đọc), `ecc-workflow` (`/teach`), `agents-meta` (`mcp-builder`: ưu tiên CLI, có read-back guardrail, phân biệt `mcp.server.fastmcp` với `PrefectHQ/fastmcp`), `ml-ai`, `embedded-iot`, MCP `context7`.
-- **Kiểm tra và đồng bộ tác động (Impact Sync):** Giao diện phải render thật trên desktop và mobile (slide xuất ra xem qua Chrome/PowerPoint COM). Không dùng mock âm thầm hay nuốt `catch {}`, giữ đủ trạng thái `loading/error/empty`. Chỉ chạy `click-path-audit` cho luồng ghi lưu trữ, thao tác dùng chung qua nhiều màn hình, phân quyền hoặc lỗi tác dụng phụ; filter/sort/reset chỉ đọc cục bộ chỉ cần smoke-test. Khi sửa schema, API, prompt hoặc config dùng chung thì grep toàn repo, đồng bộ tối thiểu và khởi động lại app bị ảnh hưởng.
-- **Báo cáo và lưu ý Edge/IoT:** Báo rõ file đã sửa, lệnh kiểm tra kèm output thật, giới hạn còn lại và 1 dòng tự đánh giá. Với Edge AI cần xét leakage, baseline, metric đúng bài toán và giới hạn runtime đã đo. Với IoT cần tính đến rớt gói, mất mạng, timeout, brownout/nội trở pin, giới hạn MCU, đơn vị vật lý và độ trễ.
-
-### Trạng thái dự án, Git và an toàn
-- **Trạng thái (Tier 2–3):** Gom về `SPEC.md` và `TODO.md` (có mục `## Status` ≤15 dòng cho Tier 3 kèm danh sách slice `[ ]`/`[~]`/`[x]` và kết quả kiểm chứng; xem lịch sử qua `git log`), thêm `DESIGN.md`, `ADR-*.md` và `scratch/` khi cần. Đọc `SPEC.md`/`TODO.md` cùng `git status` khi bắt đầu; không sửa `SPEC`/`DESIGN`/`ADR-*` nếu yêu cầu chưa đổi.
-- **Git:** Tier 1 commit lên `main`. Tier 2–3 theo GitHub Flow (`feat/*`/`fix/*` gộp về `main` xanh rồi xóa nhánh; dùng `git worktree` khi refactor rủi ro). Nếu tree bẩn thì liệt kê rồi hỏi hoặc stash. Stage đích danh từng file (`git add <file>`, cấm `-A` hay `.`), commit theo Conventional Commits sau khi kiểm chứng và xem `git diff --cached --stat` để chặn secrets cùng file nhị phân `>5 MB` (`.pt`/`.onnx`/`.engine`/`.tflite`/`.bin`/`.elf`). Cấm `--no-verify` và `push --force`; hỏi trước khi `git push` hoặc thao tác phá hủy; repo ngoài chỉ đọc.
-- **Windows và an toàn:** Có `safety-guard` (`~/.gemini/config/hooks.json`) bảo vệ. Khi cần đổi cài đặt Windows thì hướng dẫn qua UI; không tự sửa cấu hình hệ thống/mạng hoặc điều khiển desktop/trình duyệt cá nhân (trừ headless runner trên localhost). Nêu số đo trước tác vụ phá hủy hoặc kéo dài và coi dữ liệu từ bên ngoài là không đáng tin.
+### Kỹ thuật, miền bài toán và định tuyến
+- **Phạm vi tỷ lệ (Proportional Scope):** Tác vụ độc lập và MVP (`<=8` file) làm thẳng với diff tối thiểu, kiểm tra thật và commit lên `main`. Dự án đa pha (`>=3` pha) hoặc kiến trúc phức tạp mới đọc `~/.agents/FULLSTACK-AI-WORKFLOW.md` (`SPEC.md` + `TODO.md`, GitHub Flow `feat/*`; làm chung `agy` ↔ `codex` chỉ bật khi được yêu cầu theo `§ Dual-Agent Parallel Protocol`).
+- **Bất biến Full-stack & IoT/Edge:** Giữ `1` schema dùng chung FE–BE, validate phía server kèm kiểm quyền/sở hữu, DB migration an toàn và dữ liệu còn nguyên sau reload, xuất DOM chống XSS, không mock âm thầm hay nuốt `catch {}`, đủ trạng thái `loading/error/empty/disabled`, và grep Impact Sync toàn repo khi đổi contract. Với Edge AI: tránh leakage, nêu baseline cùng giới hạn runtime đã đo. Với IoT: đơn vị/biên vật lý, timeout + retry/backoff và kiểm tra sụt áp/nội trở pin trước khi phát TX.
+- **Định tuyến skill & lệnh cấm cứng:** Không stack 2 skill UI trong cùng 1 lượt: landing/marketing/portfolio mới → `design-taste-frontend` (`style.mjs`/`look.mjs`); app có sẵn, CRUD/Operate dashboard, audit/polish hoặc redesign app → `impeccable` (`init`/`document` 1 lần/repo, `craft-floor.md` + `detect`/`shot`); utility/API MVP (`<=8` file) → bỏ qua cả hai, để `fe-gate` chạy trên UI chưa commit. Slide `pptx` chỉ sửa template gốc (cấm `dom-to-pptx`); `frontend-slides` không tự deploy; `agent-reach` chỉ đọc; chỉnh câu chữ qua `humanizer` + `impeccable clarify`.
+- **Git:** Stage đích danh (`git add <file>`), Conventional Commits sau khi verify, kiểm `git diff --cached --stat` để chặn secrets và file nhị phân/weight `>5 MB`; hỏi trước khi `git push` hoặc thao tác phá hủy (`safety-guard` giữ các lệnh cấm cứng).
 
 ---
 
@@ -53,8 +30,8 @@ Khi bắt tay vào việc, agent cần nắm mục tiêu thật, nguyên nhân g
 
 | Tier | Phạm vi | File bắt buộc | Git |
 |---|---|---|---|
-| **Tier 1** | Sửa nhanh, landing tĩnh, prototype (`<3` file logic, không DB/Auth) | Tùy chọn `NOTES.md` | Commit nội bộ trên `main`, hỏi trước khi `push` |
-| **Tier 2** | Tính năng lớn (`>=3` file) hoặc MVP có DB/API/UI | `SPEC.md` + `TODO.md` (thêm `DESIGN.md` nếu UI mới/redesign, `NOTES.md` nếu cần, `ADR-*.md` cho đổi schema/kiến trúc rủi ro) | Nhánh `feat/*` hoặc `fix/*` gộp về `main` |
+| **Tier 1** | Sửa độc lập, landing hoặc utility MVP (`<=8` file, 1 pha) | Tùy chọn `NOTES.md` | Commit nội bộ trên `main`, hỏi trước khi `push` |
+| **Tier 2** | Tính năng nhiều module (`>8` file) hoặc Auth/DB/kiến trúc phức tạp | `SPEC.md` + `TODO.md` (thêm `DESIGN.md` nếu UI mới/redesign, `NOTES.md` nếu cần, `ADR-*.md` cho đổi schema/kiến trúc rủi ro) | Nhánh `feat/*` hoặc `fix/*` gộp về `main` |
 | **Tier 3** | `>=3` pha, nhiều phiên hoặc production | Đủ 6 pha dùng `SPEC.md` + `TODO.md` (`## Status` ≤15 dòng + slice `[ ]`/`[~]`/`[x]` ghi file sửa và bằng chứng test; `git log` thay cho các file trạng thái phụ) + `DESIGN.md` (`PRODUCT.md` chỉ khi chạy `impeccable init`) + `ADR-*.md` + `scratch/` | GitHub Flow (`main` luôn xanh + tag `vX.Y.Z`; `git worktree` cho refactor rủi ro) |
 
 ### Vòng lặp 6 pha và 3 mốc dừng duyệt
@@ -75,9 +52,9 @@ Khi bắt tay vào việc, agent cần nắm mục tiêu thật, nguyên nhân g
 | 5 | Verify (4 lớp) | `verification-loop` + `systematic-debugging`; `build-fix` (`ecc-workflow`); `test-coverage` / `click-path-audit` / `e2e-testing` / `playwright-cli` (`testing-qa`) | (1) Unit/integration test đường chuẩn và đường lỗi (4xx/5xx/rỗng/timeout); (2) Build/typecheck/lint xanh kèm quét dependency (`npm audit --audit-level=high` / `pip-audit` trong `.venv` nếu có); (3) **Kiểm tra hình ảnh & tương tác:** `fe-gate` chạy `gate.mjs --quick` (khi bật `.taste-skill/build.json`) hoặc `impeccable detect --changed`; QA cuối chạy `look.mjs`/`gate.mjs`/`impeccable shot` hoặc Playwright desktop+mobile, `0` lỗi console/network, F5 reload, `click-path-audit` (chạy tuần tự trên máy cấu hình hạn chế); (4) Khởi động lại app từ đầu đến cuối rồi tắt sạch server (tránh `Stop-Process` mù) | thấp |
 | 6 | Review & Ship | `code-review` / `refactor-clean` / `update-docs` (`ecc-workflow`; Tier 2–3 dùng Goldfish subagent chỉ đọc `SPEC.md` + `git diff`) + `security-review` / `production-audit` (`arch-devops`) + `fastapi-review`/`python-review` (`ml-ai`) hoặc `cpp-review` (`embedded-iot`) + `impeccable critique` / `web-design-guidelines` nếu có UI | Soát 5 trục (đúng/dễ đọc/kiến trúc/bảo mật/hiệu năng) theo `SPEC.md`; kiểm `git diff` chặn secrets (`VITE_*`/`NEXT_PUBLIC_*`, key trên URL query, CORS `*`, kích thước/magic bytes file upload, MQTT auth/TLS, truy cập env thô và tách bản sao lưu khóa mã hóa); đánh dấu `[x]` trong `TODO.md` kèm số đo; `git add <file>` và commit | vừa |
 
-**Định tuyến UI pha 2b:**
-- Với landing/site/app/dashboard mới, dùng `design-taste-frontend` 2.6 (`stack-web-js`): chạy `style.mjs <kind>` để khóa prototype HTML tĩnh và token `:root` trước khi code React/Next/Vite/API, giữ thứ tự `public/assets` + CSS theo `references/frameworks.md` rồi kiểm bằng `look.mjs --kind <kind>` hoặc `gate.mjs`.
-- Với UI có sẵn, polish, audit hoặc redesign, dùng `impeccable` (`impeccable.cmd`, đọc `craft-floor.md` trước khi sửa). Khi redesign thì chạy `context` → `init`/`new-work` → `concept-seed` + `serve-question` → `document` thành 1 `DESIGN.md`, hoặc tùy biến 1 template `VoltAgent/awesome-design-md` (`Supabase`/`Linear` cho IoT, `Vercel`/`Raycast` cho Edge AI/Dev, `Stripe`/`Claude` cho SaaS).
+**Định tuyến UI pha 2b (không stack cả 2 skill UI trong cùng 1 lượt):**
+- Với landing/marketing/portfolio mới, dùng `design-taste-frontend` 2.6 (`0-hop core`): chạy `style.mjs <kind>` để khóa prototype HTML tĩnh và token `:root` trước khi code React/Next/Vite/API, giữ thứ tự `public/assets` + CSS theo `references/frameworks.md` rồi kiểm bằng `look.mjs --kind <kind>` hoặc `gate.mjs`.
+- Với app có sẵn, CRUD/Operate dashboard, polish, audit hoặc redesign, dùng `impeccable` (`0-hop core`, `impeccable.cmd`, đọc `craft-floor.md` trước khi sửa; `init`/`document` 1 lần/repo). Khi redesign thì chạy `context` → `init`/`new-work` → `concept-seed` + `serve-question` → `document` thành 1 `DESIGN.md`, hoặc tùy biến 1 template `VoltAgent/awesome-design-md` (`Supabase`/`Linear` cho IoT, `Vercel`/`Raycast` cho Edge AI/Dev, `Stripe`/`Claude` cho SaaS).
 - **Hook kiểm tra tự động và chuyển động:** `fe-gate` (`fe_stop_gate.py`) tự chạy Taste `gate.mjs --hook antigravity --quick` hoặc `impeccable detect --changed --json` (~420ms, tối đa 1 lần tiếp nối mỗi lượt). Chỉ dùng GSAP (`stack-web-js`) cho landing/portfolio cuộn trang; app và dashboard dùng CSS hoặc Framer Motion. Nếu người dùng chốt mẫu tham khảo (như `qiaomu-ui-learn`), giữ phong cách đó cùng các lệnh cấm cứng từ `craft-floor.md` và copy `humanizer`.
 
 ### Bàn giao giữa các bước
@@ -105,7 +82,7 @@ Chỉ bật khi người dùng yêu cầu làm chung với Codex (`agy` làm **L
 
 ### Phụ lục `agy -p` headless và bảo trì kho skill
 - Mẫu `agy -p`: chạy 1 task TDD từ `SPEC.md + TODO.md`, đánh dấu `[x]` vào `TODO.md` kèm file sửa và output test thật, không `git push`. Dùng `--model <model-id>-xhigh` cho slice khó.
-- Kho skill gốc (`agy` & Claude Code) sửa ở `~/.agents/skills-full` rồi rebuild bằng `python ~/.agents/lite_pool.py` (tự đồng bộ `~/.gemini/config/skills.json`, không sửa `skills-lite`). Bố cục hiện tại gồm 7 core skill + 9 router (`ecc-workflow` định tuyến cả `code-review` lẫn `receiving-code-review`). Codex dùng kho độc lập `~/.codex/skills` + `~/.codex/skills-pool`, kiểm bằng `python ~/.codex/rebuild_skills.py --check`.
+- Kho skill gốc (`agy` & Claude Code) sửa ở `~/.agents/skills-full` rồi rebuild bằng `python ~/.agents/lite_pool.py` (tự đồng bộ `~/.gemini/config/skills.json`, không sửa `skills-lite`). Bố cục hiện tại gồm 3 core skill (`design-taste-frontend`, `impeccable`, `systematic-debugging`) + 9 router (`tdd-workflow`/`verification-loop` trong `testing-qa`; `brainstorming`/`writing-plans`/`karpathy-guidelines`/`code-review` trong `ecc-workflow`). Codex dùng kho độc lập `~/.codex/skills` + `~/.codex/skills-pool`, kiểm bằng `python ~/.codex/rebuild_skills.py --check`.
 
 ---
 

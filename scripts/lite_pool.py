@@ -27,18 +27,18 @@ FULL = os.path.join(HOME, ".agents", "skills-full")
 DEFAULT_POOL = FULL if os.path.isdir(FULL) else os.path.join(HOME, ".agents", "skills")
 DEFAULT_LITE = os.path.join(HOME, ".agents", "skills-lite")
 
-# Curated: top daily cross-cutting workflow & primary app UI skills kept directly indexed.
+# Curated: only CLI/script-backed UI engines + lightweight root-cause debugging stay 0-hop indexed.
 KEEP = [
-    "karpathy-guidelines", "tdd-workflow", "verification-loop",
-    "impeccable", "systematic-debugging", "brainstorming", "writing-plans",
-    # Demoted to 1-hop routers to cut per-turn index tax (~400+ tok/request):
-    # design-taste-frontend, react-patterns, backend-patterns -> stack-web-js
-    # api-design, security-review -> arch-devops
-    # code-review -> ecc-workflow
+    "impeccable",
+    "design-taste-frontend",
+    "systematic-debugging",
+    # Prose-only workflow checklists routed 1-hop to cut always-on index noise:
+    # tdd-workflow, verification-loop -> testing-qa
+    # brainstorming, writing-plans, karpathy-guidelines -> ecc-workflow
 ]
 
-# All 7 KEEP skills are registered directly in ~/.gemini/config/skills.json for agy,
-# so junctions in skills-lite work cleanly across tools with zero 35MB duplicate copies or drift.
+# All KEEP skills are registered directly in ~/.gemini/config/skills.json for agy,
+# so junctions/symlinks in skills-lite work cleanly across tools with zero duplicate copies or drift.
 COPY_INSTEAD_OF_JUNCTION = set()
 
 # Optional: external skills outside the canonical pool (name -> local directory path).
@@ -50,7 +50,7 @@ ROUTERS = [
      "Docs/research: PDF/PPTX/XLSX, frontend-slides (16:9 HTML/4K PPTX), pptx-*, humanizer, agent-reach, deep-research, search-first, i18n-sync.",
      r"^(docx$|humanizer$|ppt-visual$|pptx-deck-context$|pptx-quality-gates$|pptx-reference-deck-analysis$|presentation-design$|elite-powerpoint-designer$|pdf$|pptx$|xlsx$|agent-reach|deep-research|worklog-md|nutrient|documentation|search|i18n|regex|codehealth|research-ops|exa-search|plankton|master-agreement)"),
     ("stack-web-js",
-     "Web/JS-TS, DB/Cache & UI: design-taste-frontend (new landing/app/dashboard), web-design-guidelines (audit), React/Next/Vite/Nest/Bun/TS, react-testing, backend, Postgres/Prisma/MySQL/Redis, a11y, motion/gsap, CLS, SiwG.",
+     "Web/JS-TS, DB/Cache & UI: web-design-guidelines (final UI audit), React/Next/Vite/Nest/Bun/TS, react-testing, backend-patterns, Postgres/Prisma/MySQL/Redis, a11y, motion/gsap, CLS, SiwG.",
      r"^(impeccable|react|next|nuxt|vite|vue|angular|nestjs|bun|typescript|backend-patterns|database-migrations|postgres|prisma|mysql|redis|motion|frontend|web-design|ui-|accessibility|dashboard|make-interfaces|design-system|design-taste|banner|icon|design$|fix-layout-shift|animation-performance|choreograph)"),
     ("ml-ai",
      "Python, ML & AI: Python patterns/testing/review, FastAPI patterns/review, PyTorch, ml-adoption-playbook, data-throughput-accelerator, iterative-retrieval, recursive-decision-ledger.",
@@ -59,7 +59,7 @@ ROUTERS = [
      "Edge AI, IoT & Windows desktop: edge-ai-deployment (ONNX/TensorRT/OpenVINO/ESP32-MQTT), latency-critical-systems (realtime dashboard/p95/freshness), cpp-coding-standards, cpp-build/testing/review, generating-python-installer (Nuitka), windows-desktop-e2e.",
      r"^(embedded|iot|firmware|rtos|edge|sensor|foundation-models|latency-critical|reverse-engineer|generating-python|windows-desktop-e2e|cpp|c-|rust)"),
     ("testing-qa",
-     "Testing & QA: Playwright E2E suites (e2e-testing), local headless runs (playwright-cli), UI interactions/store/API (click-path-audit), coverage gaps (test-coverage), demo video (playwright-recording), eval-harness, module-regression.",
+     "Testing & QA: tdd-workflow, verification-loop, Playwright E2E suites (e2e-testing), local headless runs (playwright-cli), UI/store/API audit (click-path-audit), coverage (test-coverage), demo video (playwright-recording), eval-harness.",
      r"^(playwright-cli|playwright-recording|e2e|webapp-testing|browser-qa|click-path-audit|test-|ai-regression|eval-harness|module-|quality-nonconformance|verification-before|dispatching|parallel-execution)"),
     ("arch-devops",
      "Architecture, API, DevOps & security: api-design, security-review, security-threat-model, contract-first, ADR, change-impact, api-connector-builder, docker-patterns, benchmark-optimization-loop, production-audit, cloud-run-basics.",
@@ -68,7 +68,7 @@ ROUTERS = [
      "Agents, MCP & context: mcp-builder, mcp-dependency-review, memory-systems, prompt-caching-strategy, cost-aware-llm-pipeline, context-optimization, find-skills, finding-google-skills.",
      r"^(agent|agentic|skill|mcp|memory|context|token|cost|hook|prompt|subagent|loop|continuous|claude|gateguard|rules|intent|plan-orchestrate|blueprint|ralphinho|council|santa|safety|spec|os-|team|unified-memory|openclaw|deepseek-harness|autonomous-|evaluation|advanced-evaluation|harness-engineering|multi-agent|ponytail|configure-ecc|ecc-|config-gc|ck|uncloud|dmux|hermes|strategic|dynamic-workflow|connections|workspace-surface|writing-skills|using-superpowers|diagnosing-superpowers|find-skills)"),
     ("ecc-workflow",
-     "Dev, GitHub & review workflows: code-review, receiving-code-review, pr, gh-fix-ci, github-ops, codebase-design, domain-modeling, improve-codebase-architecture, build-fix, refactor-clean, update-docs, plan-canvas, codebase-onboarding, teach (/teach tutor).",
+     "Dev, planning & review workflows: brainstorming, writing-plans, karpathy-guidelines, code-review, receiving-code-review, pr, gh-fix-ci, codebase-design, domain-modeling, build-fix, refactor-clean, update-docs, plan-canvas, teach.",
      r"^(ask-matt|chief-of-staff|claude-handoff|code-review|codebase-design|diagnosing-bugs|domain-modeling|git-guardrails|gh-fix-ci|grill|handoff|implement|improve-codebase|loop-me|migrate-to-shoehorn|pr$|prototype$|research$|retro$|scaffold-exercises|setup-|software-factory|tdd$|teach$|to-questionnaire|to-spec|to-tickets|triage$|wait-what|wayfinder|wizard$|writing-beats|writing-for-agents|writing-fragments|writing-shape|orch|epic|git|github|pr-|review|project|dev-team|brownfield|issue|delivery|canary|repo-scan|docs|conventional|finishing|receiving|requesting-code-review|executing-plans|constraint-driven|doubt-driven|interview-me)"),
 ]
 
@@ -91,6 +91,11 @@ OVERRIDES = {
     "build-fix": "ecc-workflow",
     "refactor-clean": "ecc-workflow",
     "update-docs": "ecc-workflow",
+    "tdd-workflow": "testing-qa",
+    "verification-loop": "testing-qa",
+    "brainstorming": "ecc-workflow",
+    "writing-plans": "ecc-workflow",
+    "karpathy-guidelines": "ecc-workflow",
 }
 
 # Skills kept intact in skills-full but omitted from routers (duplicates or temporarily muted).

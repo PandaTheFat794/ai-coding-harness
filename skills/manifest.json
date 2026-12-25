@@ -2,13 +2,9 @@
  "pool_canonical": "~/.agents/skills-full",
  "pool_lite": "~/.agents/skills-lite",
  "keep": [
-  "karpathy-guidelines",
-  "tdd-workflow",
-  "verification-loop",
   "impeccable",
-  "systematic-debugging",
-  "brainstorming",
-  "writing-plans"
+  "design-taste-frontend",
+  "systematic-debugging"
  ],
  "missing_keep": [],
  "muted": [
@@ -49,7 +45,6 @@
    "backend-patterns",
    "bun-runtime",
    "database-migrations",
-   "design-taste-frontend",
    "fix-layout-shift",
    "gsap-core",
    "gsap-react",
@@ -84,6 +79,7 @@
    "security-threat-model"
   ],
   "ecc-workflow": [
+   "brainstorming",
    "build-fix",
    "code-review",
    "codebase-design",
@@ -92,12 +88,14 @@
    "gh-fix-ci",
    "github-ops",
    "improve-codebase-architecture",
+   "karpathy-guidelines",
    "plan-canvas",
    "pr",
    "receiving-code-review",
    "refactor-clean",
    "teach",
-   "update-docs"
+   "update-docs",
+   "writing-plans"
   ],
   "testing-qa": [
    "click-path-audit",
@@ -106,7 +104,9 @@
    "module-regression",
    "playwright-cli",
    "playwright-recording",
-   "test-coverage"
+   "tdd-workflow",
+   "test-coverage",
+   "verification-loop"
   ],
   "pool-misc": [
    "content-hash-cache-pattern",
@@ -156,7 +156,7 @@
   "architecture-decision-records": "arch-devops",
   "backend-patterns": "stack-web-js",
   "benchmark-optimization-loop": "arch-devops",
-  "brainstorming": "KEEP",
+  "brainstorming": "ecc-workflow",
   "build-fix": "ecc-workflow",
   "bun-runtime": "stack-web-js",
   "change-impact": "arch-devops",
@@ -178,7 +178,7 @@
   "data-throughput-accelerator": "ml-ai",
   "database-migrations": "stack-web-js",
   "deep-research": "docs-data",
-  "design-taste-frontend": "stack-web-js",
+  "design-taste-frontend": "KEEP",
   "docker-patterns": "arch-devops",
   "domain-modeling": "ecc-workflow",
   "e2e-testing": "testing-qa",
@@ -253,19 +253,19 @@
   "shipping-and-launch": "MUTED",
   "sign-in-with-google-web": "stack-web-js",
   "systematic-debugging": "KEEP",
-  "tdd-workflow": "KEEP",
+  "tdd-workflow": "testing-qa",
   "teach": "ecc-workflow",
   "test-coverage": "testing-qa",
   "typescript-patterns": "stack-web-js",
   "ui-ux-pro-max": "MUTED",
   "update-docs": "ecc-workflow",
-  "verification-loop": "KEEP",
+  "verification-loop": "testing-qa",
   "vite-patterns": "stack-web-js",
   "web-design-guidelines": "stack-web-js",
   "webapp-testing": "MUTED",
   "windows-desktop-e2e": "embedded-iot",
-  "writing-plans": "KEEP",
+  "writing-plans": "ecc-workflow",
   "xlsx": "docs-data",
-  "karpathy-guidelines": "KEEP"
+  "karpathy-guidelines": "ecc-workflow"
  }
 }

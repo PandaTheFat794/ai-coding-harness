@@ -2,8 +2,8 @@
 
 Bộ cấu hình mẫu tái sử dụng được, 9 domain router skill theo chuẩn `SKILL.md`, và CLI Python nhẹ hỗ trợ làm việc với Google Antigravity (`agy`) và OpenAI Codex (`codex`). Mọi thành phần đều tách độc lập để bạn kéo về dùng nguyên bộ hoặc lấy lẻ từng phần:
 
-1. **Rule và workflow mẫu (`configs/`)**: tách gọn file luôn nạp (`GEMINI.md`, `AGENTS.md`) với workflow nhiều pha (`FULLSTACK-AI-WORKFLOW.md`), ưu tiên các lệnh tích hợp sẵn của Antigravity (`/plan`, `/grill-me`, `/goal`, `/swarm`). Khi áp dụng, chỉ cần sửa mục hồ sơ và môi trường (`# Profile`, `# Environment & Config` trong `GEMINI.md`; `# Profile and communication`, `# Environment, Git, and permissions` trong `AGENTS.md`) cho khớp stack của bạn.
-2. **Router skill giảm tải context (`skills/` + `scripts/lite_pool.py`)**: tổ chức `120` skill trong [skills/manifest.json](skills/manifest.json) (`7` core + `99` skill thành viên gom qua `9` router + `14` muted) theo cơ chế progressive disclosure để giảm dung lượng index nạp mỗi lượt.
+1. **Rule và workflow mẫu (`configs/`)**: tách gọn file luôn nạp (`GEMINI.md`, `AGENTS.md`) với workflow nhiều pha (`FULLSTACK-AI-WORKFLOW.md`), ưu tiên các lệnh tích hợp sẵn của Antigravity (`/plan`, `/grill-me`, `/goal`, `/swarm`). Khi áp dụng, chỉ cần sửa mục hồ sơ và môi trường (`# Profile & Communication`, `# Environment` trong `GEMINI.md`; `# Profile and communication`, `# Environment, Git, and permissions` trong `AGENTS.md`) cho khớp stack của bạn.
+2. **Router skill giảm tải context (`skills/` + `scripts/lite_pool.py`)**: tổ chức `120` skill trong [skills/manifest.json](skills/manifest.json) (`3` core + `103` skill thành viên gom qua `9` router + `14` muted) theo cơ chế progressive disclosure để giảm dung lượng index nạp mỗi lượt.
 3. **CLI tách `git worktree` (`src/ai_harness/peer_worktree.py`)**: hỗ trợ chạy song song Antigravity và Codex trên cùng repo, nối `node_modules`/`.venv` bằng Windows NTFS Junction (hoặc symlink trên Linux/macOS) để không nhân đôi ổ cứng và chặn sửa file ngoài phạm vi `Touch:`.
 
 Bản tóm tắt toàn bộ rule bằng tiếng Việt nằm tại [docs/rules-vi-summary.md](docs/rules-vi-summary.md).
@@ -18,7 +18,7 @@ ai-coding-harness/
 │   └── codex/                      # AGENTS.md + FULLSTACK-AI-WORKFLOW.md (codex)
 ├── skills/
 │   ├── README.md                   # Giải thích cơ chế router + dẫn nguồn các bộ skill gốc
-│   ├── manifest.json               # Danh sách 120 skill (7 core, 99 routed qua 9 router, 14 muted)
+│   ├── manifest.json               # Danh sách 120 skill (3 core, 103 routed qua 9 router, 14 muted)
 │   └── <domain>/SKILL.md           # 9 domain router skill (stack-web-js, arch-devops, embedded-iot, ...)
 ├── src/ai_harness/
 │   ├── cli.py                      # CLI `ai-harness` (doctor, init, worktree)

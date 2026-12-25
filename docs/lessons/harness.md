@@ -15,9 +15,9 @@
 ## 3. Cắt gọn rule toàn cục (Rules-as-Code)
 - **Hiện tượng:** Nhồi các nhắc nhở trường hợp biên vào `GEMINI.md` làm nặng mọi phiên làm việc và loãng các quy tắc chính.
 - **Cách xử lý:** Khóa các kiểm tra kỹ thuật lặp lại bằng typecheck/linter/pre-commit/CI của từng repo hoặc ghi gọn 3 dòng vào `docs/lessons/<domain>.md`; kiểm chứng thay đổi rule bằng `eval-mini.md`.
-- **Kiểm chứng:** Giữ `GEMINI.md` gọn (`40` dòng) mà không cần cài thêm framework ngoài.
+- **Kiểm chứng:** Giữ `GEMINI.md` gọn (`<=20` dòng) mà không cần cài thêm framework ngoài.
 
-## 4. Rút gọn lại mô tả `impeccable/SKILL.md` sau khi cập nhật bản gốc
-- **Hiện tượng:** Bản gốc `impeccable/SKILL.md` có mô tả dài `466 B` ghi `"PRIMARY for Web Apps, Dashboards..."`, xung đột với định tuyến trong `GEMINI.md` (dùng `design-taste-frontend` 2.6 trước cho landing/app/dashboard mới) và tốn thêm ~`79 tok/request`.
-- **Cách xử lý:** Sau mỗi lần cập nhật `impeccable`, rút gọn trường `description:` trong `~/.agents/skills-full/impeccable/SKILL.md`, rồi chạy lại `python scripts/lite_pool.py` (giữ nguyên `fe-gate` `Stop` hook trong `~/.gemini/config/hooks.json`).
+## 4. Tách rạch ròi mô tả `impeccable/SKILL.md` và `design-taste-frontend/SKILL.md`
+- **Hiện tượng:** Bản gốc `impeccable/SKILL.md` có mô tả dài `466 B` chồng lấn ranh giới với `design-taste-frontend` và tốn thêm ~`79 tok/request`.
+- **Cách xử lý:** Sau mỗi lần cập nhật `impeccable` hoặc `design-taste-frontend`, khóa rõ ranh giới trong trường `description:` (landing/marketing/portfolio mới → `design-taste-frontend`; app sẵn có, CRUD/Operate dashboard, audit/polish/redesign → `impeccable`; không stack trong cùng 1 lượt), rồi chạy lại `python scripts/lite_pool.py`.
 - **Kiểm chứng:** Index `skills-lite` giảm từ `3,666 B` (~`1,078 tok/request`) xuống `3,395 B` (~`999 tok/request`, tiết kiệm `91.1%`); lưu ý `look.mjs` nhận `--kind dashboard` còn `gate.mjs` chỉ nhận `tech|software|gaming|product|place|service`.
