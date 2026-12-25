@@ -1,10 +1,10 @@
 # AI Coding Rules & Worktree Helper
 
-Bộ cấu hình mẫu tái sử dụng được, 9 domain router skill theo chuẩn `SKILL.md` và bộ script Python nhẹ hỗ trợ làm việc với Google Antigravity (`agy`) và OpenAI Codex (`codex`). Repo này không phải agent framework hay runtime cạnh tranh với OpenCode/Hermes; mục tiêu là cung cấp các mảnh ghép thực dụng có thể kéo về dùng và tùy chỉnh nhanh theo máy của bạn:
+Bộ cấu hình mẫu tái sử dụng được, 9 domain router skill theo chuẩn `SKILL.md`, và CLI Python nhẹ hỗ trợ làm việc với Google Antigravity (`agy`) và OpenAI Codex (`codex`). Mọi thành phần đều tách độc lập để bạn kéo về dùng nguyên bộ hoặc lấy lẻ từng phần:
 
-1. **Rule và workflow mẫu (`configs/`)**: tách gọn file luôn nạp (`GEMINI.md`, `AGENTS.md`) với workflow nhiều pha (`FULLSTACK-AI-WORKFLOW.md`), ưu tiên các lệnh tích hợp sẵn của Antigravity (`/plan`, `/grill-me`, `/goal`, `/swarm`). Chỉ cần sửa mục `# Profile` và `# Environment` cho khớp stack và hệ điều hành của bạn.
-2. **Router skill giảm tải context (`skills/` + `scripts/lite_pool.py`)**: gom kho skill lớn (`127` skill) thành `9` router theo miền theo cơ chế progressive disclosure (giảm `91.1%` dung lượng index nạp mỗi lượt).
-3. **Script tách `git worktree` (`src/ai_harness/peer_worktree.py`)**: hỗ trợ chạy song song Antigravity và Codex trên cùng repo, nối `node_modules`/`.venv` bằng Windows NTFS Junction (hoặc symlink trên Linux/macOS) để không nhân đôi ổ cứng và chặn sửa file ngoài phạm vi `Touch:`.
+1. **Rule và workflow mẫu (`configs/`)**: tách gọn file luôn nạp (`GEMINI.md`, `AGENTS.md`) với workflow nhiều pha (`FULLSTACK-AI-WORKFLOW.md`), ưu tiên các lệnh tích hợp sẵn của Antigravity (`/plan`, `/grill-me`, `/goal`, `/swarm`). Khi áp dụng, chỉ cần sửa mục hồ sơ và môi trường (`# Profile`, `# Environment & Config` trong `GEMINI.md`; `# Profile and communication`, `# Environment, Git, and permissions` trong `AGENTS.md`) cho khớp stack của bạn.
+2. **Router skill giảm tải context (`skills/` + `scripts/lite_pool.py`)**: tổ chức `120` skill trong [skills/manifest.json](skills/manifest.json) (`7` core + `99` skill thành viên gom qua `9` router + `14` muted) theo cơ chế progressive disclosure để giảm dung lượng index nạp mỗi lượt.
+3. **CLI tách `git worktree` (`src/ai_harness/peer_worktree.py`)**: hỗ trợ chạy song song Antigravity và Codex trên cùng repo, nối `node_modules`/`.venv` bằng Windows NTFS Junction (hoặc symlink trên Linux/macOS) để không nhân đôi ổ cứng và chặn sửa file ngoài phạm vi `Touch:`.
 
 Bản tóm tắt toàn bộ rule bằng tiếng Việt nằm tại [docs/rules-vi-summary.md](docs/rules-vi-summary.md).
 
@@ -18,7 +18,7 @@ ai-coding-harness/
 │   └── codex/                      # AGENTS.md + FULLSTACK-AI-WORKFLOW.md (codex)
 ├── skills/
 │   ├── README.md                   # Giải thích cơ chế router + dẫn nguồn các bộ skill gốc
-│   ├── manifest.json               # Danh sách core skill, nhóm router và skill đã mute
+│   ├── manifest.json               # Danh sách 120 skill (7 core, 99 routed qua 9 router, 14 muted)
 │   └── <domain>/SKILL.md           # 9 domain router skill (stack-web-js, arch-devops, embedded-iot, ...)
 ├── src/ai_harness/
 │   ├── cli.py                      # CLI `ai-harness` (doctor, init, worktree)
@@ -28,7 +28,7 @@ ai-coding-harness/
 │   └── rebuild_skills.py           # Script dựng và kiểm tra kho skill độc lập cho Codex
 ├── evals/
 │   ├── run_eval.py                 # Benchmark Base vs Rules/Tooling (deterministic + --live)
-│   └── results.json                # Kết quả đo mới nhất
+│   └── results.json                # Kết quả đo mẫu mới nhất
 ├── docs/
 │   ├── rules-vi-summary.md         # Tóm tắt tiếng Việt toàn bộ rule/workflow
 │   └── lessons/                    # Ghi chép kinh nghiệm thực tế theo từng mảng
@@ -58,15 +58,15 @@ python scripts/lite_pool.py --source ~/.agents/skills-full --out ~/.agents/skill
 
 ## Đo kiểm thực tế (Base vs Rules/Tooling)
 
-Toàn bộ phép đo chạy lại được bằng [evals/run_eval.py](evals/run_eval.py) (kết quả mới nhất lưu ở [evals/results.json](evals/results.json), đo trên Windows 11, Python 3.12.10).
+Toàn bộ phép đo chạy lại được bằng [evals/run_eval.py](evals/run_eval.py) (kết quả đo mẫu lưu tại [evals/results.json](evals/results.json)).
 
 **1. Phần tooling deterministic** (`python evals/run_eval.py`):
 
 | Bài đo | Base (không dùng script) | Với script trong repo (`measured`) |
 |---|---|---|
-| Index kho skill (`127` skill) | `39,295 B` (~`11,557 tok/request`) | `3,495 B` (~`1,028 tok/request`, giảm `91.1%`) |
+| Index kho skill (mẫu đo `127` skill trước khi lọc) | `39,295 B` (~`11,557 tok/request`) | `3,495 B` (~`1,028 tok/request`, giảm `91.1%`) |
 | Tách worktree & chặn sửa ngoài `Touch:` | Không tách tree, không chặn sửa lấn (`0/1`) | Tách worktree, chặn `api/schema.py` ngoài `Touch:` (`1/1`), `0.86s` |
-| Dung lượng copy `node_modules`/`.venv` | Copy nhân đôi (`1.0 MB` trên fixture 1 MB) | `0.0 MB` (NTFS Junction), repo chính nguyên vẹn sau `clean` |
+| Dung lượng copy `node_modules`/`.venv` | Copy nhân đôi (`1.0 MB` trên fixture 1 MB) | `0.0 MB` (NTFS Junction / symlink), repo chính nguyên vẹn sau `clean` |
 
 **2. Phần đo A/B trực tiếp trên Codex CLI** (`python evals/run_eval.py --live --effort low`, cách ly `CODEX_HOME` tạm chỉ giữ `auth.json` để bản Base không dính `~/.codex/AGENTS.md`):
 
@@ -83,7 +83,7 @@ Toàn bộ phép đo chạy lại được bằng [evals/run_eval.py](evals/run_
 
 Rule luôn nạp ở mỗi lượt được tách khỏi hướng dẫn cho dự án nhiều pha. `configs/antigravity/GEMINI.md` và `configs/codex/AGENTS.md` chỉ giữ các ràng buộc cố định như phong cách giao tiếp, giới hạn tài nguyên máy, an toàn Git và định tuyến cơ bản. Các bước chạy dự án Tier 2–3 nằm trong `FULLSTACK-AI-WORKFLOW.md` (6 pha `Define → Design → Plan & Bootstrap → Build → Verify → Review & Ship`, gom trạng thái vào `SPEC.md` và `TODO.md`), còn kiểm tra kỹ thuật lặp lại giao cho linter, typecheck, test và CI.
 
-Với kho skill, thay vì copy toàn bộ skill bên thứ 3 vào repo, thư mục [skills/](skills/README.md) chỉ chứa `9` domain router skill nhẹ cùng `skills/manifest.json` và dẫn link trực tiếp tới nguồn gốc của các bộ skill (`superpowers`, `everything-claude-code`, `karpathy-guidelines`, `impeccable`).
+Với kho skill, thay vì copy toàn bộ skill bên thứ 3 vào repo, thư mục [skills/](skills/README.md) chỉ chứa `9` domain router skill nhẹ cùng [skills/manifest.json](skills/manifest.json) và dẫn link trực tiếp tới nguồn gốc của các bộ skill (`superpowers`, `everything-claude-code`, `karpathy-guidelines`, `impeccable`).
 
 Khi chạy song song `agy` và `codex` trên cùng một repo, agent đang mở làm Lead, chốt trước `SPEC.md` và chia task không trùng file (`Touch:`). `peer-worktree create` tạo nhánh và worktree riêng (`<repo>-peer-<wave>`), nối thư mục dependency bằng NTFS Junction (hoặc symlink) và copy `.env.peer` sang `.env`. Khi Worker xong, Lead chạy `peer-worktree check` để kiểm tra ranh giới `Touch:`, diff rồi merge tuần tự, sau đó dọn bằng `peer-worktree clean --delete-branch`.
 
