@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install package
-        run: python -m pip install --no-build-isolation -e .
+        run: python -m pip install -e .
       - name: Compile check
         run: python -m py_compile src/ai_harness/cli.py src/ai_harness/peer_worktree.py scripts/lite_pool.py scripts/rebuild_skills.py evals/run_eval.py
       - name: CLI smoke check

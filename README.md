@@ -43,7 +43,7 @@ Repo đóng gói theo chuẩn `src/` layout (`pyproject.toml`, Python 3.10+, kh�
 ```bash
 pip install git+https://github.com/PandaTheFat794/ai-coding-harness.git
 # hoặc clone về rồi cài editable:
-# pip install --no-build-isolation -e .
+# pip install -e .
 
 ai-harness doctor
 ai-harness init --target ./my-agent-setup --agent both --with-skills --dry-run
